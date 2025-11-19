@@ -57,3 +57,113 @@
     @apply bg-background text-foreground;
   }
 }
+
+/* Retro Test Center Styling */
+@layer utilities {
+  /* Scanline effect */
+  .scanline-overlay {
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0, 0, 0, 0.03) 2px,
+      rgba(0, 0, 0, 0.03) 4px
+    );
+  }
+
+  /* Bubble sheet answer circles */
+  .bubble-answer {
+    @apply w-4 h-4 rounded-full border-2 border-gray-400 cursor-pointer transition-all;
+  }
+
+  .bubble-answer:hover {
+    @apply border-gray-600;
+  }
+
+  .bubble-answer.filled {
+    @apply bg-gray-800 border-gray-900;
+  }
+
+  /* Pencil cursor for testing areas */
+  .pencil-cursor {
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23f59e0b' stroke-width='2'%3E%3Cpath d='M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z'/%3E%3C/svg%3E"), crosshair;
+  }
+
+  /* Testing in progress animation */
+  @keyframes testing-pulse {
+    0%, 100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.3;
+    }
+  }
+
+  .testing-pulse {
+    animation: testing-pulse 1s ease-in-out infinite;
+  }
+
+  /* Dot matrix printer effect */
+  .dot-matrix {
+    font-family: 'Courier New', Courier, monospace;
+    letter-spacing: 0.05em;
+  }
+
+  /* Scantron sheet grid */
+  .scantron-grid {
+    background-image:
+      linear-gradient(to right, #e5e7eb 1px, transparent 1px),
+      linear-gradient(to bottom, #e5e7eb 1px, transparent 1px);
+    background-size: 20px 20px;
+  }
+
+  /* Red LED display effect */
+  .led-display {
+    color: #ff0000;
+    text-shadow: 0 0 10px #ff0000, 0 0 20px #ff0000;
+    font-family: 'Courier New', Courier, monospace;
+  }
+
+  /* Green LED display effect */
+  .led-display-green {
+    color: #00ff00;
+    text-shadow: 0 0 10px #00ff00, 0 0 20px #00ff00;
+    font-family: 'Courier New', Courier, monospace;
+  }
+
+  /* Paper texture */
+  .paper-texture {
+    background-color: #f8f6f1;
+    background-image: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100' height='100' filter='url(%23noise)' opacity='0.05'/%3E%3C/svg%3E");
+  }
+
+  /* Retro button press effect */
+  .retro-button {
+    @apply font-mono uppercase tracking-wider;
+    box-shadow: 0 4px 0 #374151;
+    transform: translateY(-2px);
+  }
+
+  .retro-button:active {
+    box-shadow: 0 2px 0 #374151;
+    transform: translateY(0);
+  }
+
+  /* Grade stamp effect */
+  .grade-stamp {
+    @apply font-bold text-4xl;
+    transform: rotate(-12deg);
+    text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.1);
+  }
+
+  /* Answer key stripes */
+  .answer-key-stripe {
+    background: repeating-linear-gradient(
+      -45deg,
+      #fef3c7,
+      #fef3c7 10px,
+      #fcd34d 10px,
+      #fcd34d 20px
+    );
+  }
+}

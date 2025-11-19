@@ -30,6 +30,40 @@ enum BadgeCategory {
   SPECIAL
 }
 
+// Assessment format types
+enum AssessmentFormat {
+  TRADITIONAL_QUIZ
+  JEOPARDY_GAME
+  ARCADE_CHALLENGE
+  SCENARIO_PROBLEM
+  TIMED_TROUBLESHOOT
+}
+
+// Game styles for CAET Strategic Game Selector
+enum GameStyle {
+  PACMAN        // Navigation topics
+  TETRIS        // Systematic procedures
+  STREET_FIGHTER // Troubleshooting duels
+  MARIO         // Progressive learning paths
+  SONIC         // Time-critical operations
+  NONE          // No game style
+}
+
+// Difficulty levels
+enum DifficultyLevel {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+  EXPERT
+}
+
+// Question status
+enum QuestionStatus {
+  ACTIVE
+  RETIRED
+  PENDING_REVIEW
+}
+
 // Companies table
 model Company {
   id               String           @id @default(cuid())
@@ -60,10 +94,12 @@ model User {
   updatedAt    DateTime @updatedAt
 
   // Relations
-  company         Company?         @relation(fields: [companyId], references: [id], onDelete: SetNull)
-  progress        UserProgress[]
-  badges          UserBadge[]
-  assessments     UserAssessment[]
+  company             Company?              @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  progress            UserProgress[]
+  badges              UserBadge[]
+  assessments         UserAssessment[]
+  questionPerformance QuestionPerformance[]
+  analytics           StudentAnalytics[]
 
   @@index([email])
   @@index([companyId])
@@ -104,9 +140,12 @@ model Module {
   updatedAt        DateTime @updatedAt
 
   // Relations
-  course      Course           @relation(fields: [courseId], references: [id], onDelete: Cascade)
-  progress    UserProgress[]
-  assessments Assessment[]
+  course         Course             @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  progress       UserProgress[]
+  assessments    Assessment[]
+  questionPools  QuestionPool[]
+  analytics      StudentAnalytics[]
+  generationJobs GenerationJob[]
 
   @@index([courseId])
   @@index([orderIndex])
@@ -172,22 +211,30 @@ model UserBadge {
 
 // Assessments table
 model Assessment {
-  id           String   @id @default(cuid())
-  moduleId     String
-  title        String
-  description  String?
-  questions    Json     // Array of question objects
-  passingScore Int      @default(70)
-  timeLimit    Int?     // in minutes
-  isPublished  Boolean  @default(false)
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  id                String           @id @default(cuid())
+  moduleId          String
+  title             String
+  description       String?
+  questions         Json             // Array of question objects
+  passingScore      Int              @default(70)
+  timeLimit         Int?             // in minutes
+  isPublished       Boolean          @default(false)
+  format            AssessmentFormat @default(TRADITIONAL_QUIZ)
+  gameStyle         GameStyle        @default(NONE)
+  learningObjectives Json?           // Array of objectives
+  keyVocabulary     Json?            // Array of vocabulary terms
+  questionPoolId    String?          // Link to question pool
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
 
   // Relations
   module          Module           @relation(fields: [moduleId], references: [id], onDelete: Cascade)
   userAssessments UserAssessment[]
+  questionPool    QuestionPool?    @relation(fields: [questionPoolId], references: [id])
 
   @@index([moduleId])
+  @@index([format])
+  @@index([gameStyle])
 }
 
 // UserAssessments table
@@ -211,4 +258,144 @@ model UserAssessment {
   @@index([userId])
   @@index([assessmentId])
   @@index([passed])
+}
+
+// Question Pool for adaptive question bank
+model QuestionPool {
+  id          String   @id @default(cuid())
+  moduleId    String
+  name        String
+  description String?
+  totalQuestions Int   @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  module      Module             @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  questions   QuestionBankItem[]
+  assessments Assessment[]
+
+  @@index([moduleId])
+}
+
+// Individual questions in the question bank
+model QuestionBankItem {
+  id              String          @id @default(cuid())
+  poolId          String
+  questionData    Json            // The question object
+  difficulty      DifficultyLevel @default(INTERMEDIATE)
+  objectives      Json?           // Learning objectives this question tests
+  tags            Json?           // Array of tags
+  status          QuestionStatus  @default(ACTIVE)
+  usageCount      Int             @default(0)
+  correctCount    Int             @default(0)
+  incorrectCount  Int             @default(0)
+  averageTime     Int?            // Average time to answer in seconds
+  lastUsed        DateTime?
+  retiredAt       DateTime?
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  // Relations
+  pool        QuestionPool          @relation(fields: [poolId], references: [id], onDelete: Cascade)
+  performance QuestionPerformance[]
+
+  @@index([poolId])
+  @@index([difficulty])
+  @@index([status])
+  @@index([usageCount])
+}
+
+// Track individual question performance per user
+model QuestionPerformance {
+  id          String   @id @default(cuid())
+  userId      String
+  questionId  String
+  attempts    Int      @default(0)
+  correct     Int      @default(0)
+  incorrect   Int      @default(0)
+  totalTime   Int      @default(0) // Total time spent in seconds
+  lastAttempt DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  user     User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  question QuestionBankItem @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, questionId])
+  @@index([userId])
+  @@index([questionId])
+}
+
+// Student analytics for performance feedback
+model StudentAnalytics {
+  id                  String   @id @default(cuid())
+  userId              String
+  moduleId            String
+  overallScore        Int      @default(0)
+  strengthAreas       Json?    // Array of strong objective IDs
+  weaknessAreas       Json?    // Array of weak objective IDs
+  recommendedTopics   Json?    // Array of topics for remediation
+  difficultyLevel     DifficultyLevel @default(INTERMEDIATE)
+  questionsAttempted  Int      @default(0)
+  questionsCorrect    Int      @default(0)
+  averageTimePerQ     Int?     // Average time per question in seconds
+  lastAnalyzed        DateTime @default(now())
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  // Relations
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  module Module @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, moduleId])
+  @@index([userId])
+  @@index([moduleId])
+  @@index([difficultyLevel])
+}
+
+// Assessment generation jobs
+model GenerationJob {
+  id              String           @id @default(cuid())
+  moduleId        String?
+  lessonPlanId    String?
+  status          String           @default("pending") // pending, processing, completed, failed
+  format          AssessmentFormat
+  gameStyle       GameStyle        @default(NONE)
+  config          Json?            // Generation configuration
+  result          Json?            // Generated assessment data
+  error           String?
+  questionsGenerated Int           @default(0)
+  startedAt       DateTime?
+  completedAt     DateTime?
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+
+  // Relations
+  module     Module?     @relation(fields: [moduleId], references: [id], onDelete: SetNull)
+  lessonPlan LessonPlan? @relation(fields: [lessonPlanId], references: [id], onDelete: SetNull)
+
+  @@index([moduleId])
+  @@index([status])
+  @@index([createdAt])
+}
+
+// Uploaded lesson plans
+model LessonPlan {
+  id                 String   @id @default(cuid())
+  title              String
+  content            String   // The lesson plan text
+  learningObjectives Json?    // Extracted objectives
+  keyVocabulary      Json?    // Extracted vocabulary
+  suggestedTypes     Json?    // Suggested question types
+  suggestedDifficulty DifficultyLevel?
+  analyzedAt         DateTime?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  // Relations
+  generationJobs GenerationJob[]
+
+  @@index([createdAt])
 }

@@ -1,0 +1,111 @@
+:root {
+  --arcade-primary: #00ff00;
+  --arcade-secondary: #ff00ff;
+  --arcade-warning: #ffff00;
+  --arcade-danger: #ff0000;
+  --arcade-bg: #0a0a0a;
+  --arcade-panel: #1a1a2e;
+  --arcade-border: #16213e;
+}
+
+* {
+  box-sizing: border-box;
+  padding: 0;
+  margin: 0;
+}
+
+html,
+body {
+  max-width: 100vw;
+  overflow-x: hidden;
+  background: var(--arcade-bg);
+  color: var(--arcade-primary);
+  font-family: 'Press Start 2P', monospace;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Pixel art styling */
+.pixel-border {
+  border: 4px solid var(--arcade-primary);
+  box-shadow:
+    0 0 0 4px var(--arcade-bg),
+    0 0 0 8px var(--arcade-secondary);
+}
+
+/* Scanline effect */
+.scanlines::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(0, 0, 0, 0.15),
+    rgba(0, 0, 0, 0.15) 1px,
+    transparent 1px,
+    transparent 2px
+  );
+  pointer-events: none;
+  z-index: 100;
+}
+
+/* Glow effect */
+.glow {
+  text-shadow:
+    0 0 5px currentColor,
+    0 0 10px currentColor,
+    0 0 20px currentColor;
+}
+
+/* Button styles */
+.arcade-button {
+  font-family: 'Press Start 2P', monospace;
+  background: var(--arcade-panel);
+  border: 4px solid var(--arcade-primary);
+  color: var(--arcade-primary);
+  padding: 12px 24px;
+  cursor: pointer;
+  transition: all 0.1s;
+  text-transform: uppercase;
+  font-size: 12px;
+}
+
+.arcade-button:hover {
+  background: var(--arcade-primary);
+  color: var(--arcade-bg);
+  box-shadow: 0 0 20px var(--arcade-primary);
+}
+
+.arcade-button:active {
+  transform: scale(0.95);
+}
+
+/* Blinking animation */
+@keyframes blink {
+  0%, 50% { opacity: 1; }
+  51%, 100% { opacity: 0; }
+}
+
+.blink {
+  animation: blink 1s infinite;
+}
+
+/* CRT flicker */
+@keyframes flicker {
+  0% { opacity: 0.97; }
+  5% { opacity: 0.95; }
+  10% { opacity: 0.97; }
+  15% { opacity: 0.94; }
+  20% { opacity: 0.98; }
+  100% { opacity: 0.98; }
+}
+
+.crt-flicker {
+  animation: flicker 0.15s infinite;
+}

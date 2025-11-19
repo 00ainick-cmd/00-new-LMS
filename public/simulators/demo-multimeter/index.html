@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Multimeter Training Simulator</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Courier New', monospace;
+      background: #1a1a2e;
+      color: #00ff00;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+    }
+
+    h1 {
+      font-size: 18px;
+      text-align: center;
+      margin-bottom: 20px;
+      text-shadow: 0 0 10px #00ff00;
+    }
+
+    .multimeter {
+      background: #2d2d2d;
+      border: 4px solid #444;
+      border-radius: 10px;
+      padding: 20px;
+      width: 300px;
+      box-shadow: 0 0 20px rgba(0, 255, 0, 0.3);
+    }
+
+    .display {
+      background: #000;
+      border: 2px solid #00ff00;
+      padding: 15px;
+      margin-bottom: 15px;
+      text-align: right;
+      font-size: 24px;
+      font-family: 'Digital', monospace;
+      color: #00ff00;
+      text-shadow: 0 0 5px #00ff00;
+    }
+
+    .mode-selector {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+
+    .mode-btn {
+      background: #333;
+      border: 2px solid #555;
+      color: #888;
+      padding: 8px 12px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 10px;
+      transition: all 0.2s;
+    }
+
+    .mode-btn.active {
+      background: #00ff00;
+      color: #000;
+      border-color: #00ff00;
+      box-shadow: 0 0 10px #00ff00;
+    }
+
+    .mode-btn:hover:not(.active) {
+      border-color: #00ff00;
+      color: #00ff00;
+    }
+
+    .test-points {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+
+    .test-point {
+      background: #444;
+      border: 2px solid #666;
+      padding: 15px;
+      text-align: center;
+      cursor: pointer;
+      font-size: 10px;
+      transition: all 0.2s;
+    }
+
+    .test-point:hover {
+      border-color: #ffff00;
+      color: #ffff00;
+    }
+
+    .test-point.selected {
+      border-color: #ff00ff;
+      background: #ff00ff33;
+      color: #ff00ff;
+    }
+
+    .instructions {
+      background: #000;
+      border: 1px solid #333;
+      padding: 10px;
+      font-size: 9px;
+      color: #888;
+      line-height: 1.6;
+    }
+
+    .score-display {
+      text-align: center;
+      margin-top: 15px;
+      font-size: 12px;
+      color: #ffff00;
+    }
+
+    .check-btn {
+      width: 100%;
+      padding: 12px;
+      margin-top: 10px;
+      background: #ff00ff;
+      border: none;
+      color: #fff;
+      font-family: inherit;
+      font-size: 12px;
+      cursor: pointer;
+      text-transform: uppercase;
+      transition: all 0.2s;
+    }
+
+    .check-btn:hover {
+      background: #ff66ff;
+      box-shadow: 0 0 15px #ff00ff;
+    }
+
+    .feedback {
+      text-align: center;
+      padding: 10px;
+      margin-top: 10px;
+      font-size: 11px;
+    }
+
+    .feedback.correct {
+      color: #00ff00;
+      background: #00ff0020;
+    }
+
+    .feedback.incorrect {
+      color: #ff0000;
+      background: #ff000020;
+    }
+  </style>
+</head>
+<body>
+  <h1>MULTIMETER TRAINING</h1>
+
+  <div class="multimeter">
+    <div class="display" id="display">0.00</div>
+
+    <div class="mode-selector">
+      <button class="mode-btn active" data-mode="voltage" onclick="setMode('voltage')">V DC</button>
+      <button class="mode-btn" data-mode="resistance" onclick="setMode('resistance')">Ω</button>
+      <button class="mode-btn" data-mode="current" onclick="setMode('current')">A</button>
+    </div>
+
+    <div class="test-points">
+      <div class="test-point" data-point="1" onclick="selectPoint(1)">TP1<br>+28V</div>
+      <div class="test-point" data-point="2" onclick="selectPoint(2)">TP2<br>GND</div>
+      <div class="test-point" data-point="3" onclick="selectPoint(3)">TP3<br>R1</div>
+      <div class="test-point" data-point="4" onclick="selectPoint(4)">TP4<br>R2</div>
+    </div>
+
+    <div class="instructions" id="task">
+      <strong>TASK 1:</strong> Measure voltage between TP1 and TP2
+    </div>
+
+    <button class="check-btn" onclick="checkAnswer()">CHECK READING</button>
+
+    <div class="feedback" id="feedback"></div>
+
+    <div class="score-display">
+      SCORE: <span id="score">0</span>
+    </div>
+  </div>
+
+  <script>
+    let currentMode = 'voltage';
+    let selectedPoints = [];
+    let score = 0;
+    let currentTask = 0;
+
+    const tasks = [
+      { mode: 'voltage', points: [1, 2], answer: 28.0, tolerance: 0.5, text: 'Measure voltage between TP1 and TP2' },
+      { mode: 'resistance', points: [3, 2], answer: 470, tolerance: 20, text: 'Measure resistance at R1 (TP3 to GND)' },
+      { mode: 'resistance', points: [4, 2], answer: 1000, tolerance: 50, text: 'Measure resistance at R2 (TP4 to GND)' },
+      { mode: 'voltage', points: [3, 2], answer: 14.0, tolerance: 0.5, text: 'Measure voltage drop across R1' },
+    ];
+
+    const readings = {
+      voltage: {
+        '1-2': 28.0,
+        '2-1': -28.0,
+        '3-2': 14.0,
+        '2-3': -14.0,
+        '4-2': 14.0,
+        '2-4': -14.0,
+        '1-3': 14.0,
+        '3-1': -14.0,
+        '1-4': 14.0,
+        '4-1': -14.0,
+        '3-4': 0.0,
+        '4-3': 0.0,
+      },
+      resistance: {
+        '3-2': 470,
+        '2-3': 470,
+        '4-2': 1000,
+        '2-4': 1000,
+        '3-4': 1470,
+        '4-3': 1470,
+      },
+      current: {
+        '1-2': 0.028,
+        '2-1': -0.028,
+      }
+    };
+
+    function setMode(mode) {
+      currentMode = mode;
+      document.querySelectorAll('.mode-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.mode === mode);
+      });
+      updateDisplay();
+    }
+
+    function selectPoint(point) {
+      const el = document.querySelector(`[data-point="${point}"]`);
+
+      if (selectedPoints.includes(point)) {
+        selectedPoints = selectedPoints.filter(p => p !== point);
+        el.classList.remove('selected');
+      } else if (selectedPoints.length < 2) {
+        selectedPoints.push(point);
+        el.classList.add('selected');
+      }
+
+      updateDisplay();
+    }
+
+    function updateDisplay() {
+      const display = document.getElementById('display');
+
+      if (selectedPoints.length !== 2) {
+        display.textContent = '----';
+        return;
+      }
+
+      const key = selectedPoints.join('-');
+      const reading = readings[currentMode]?.[key];
+
+      if (reading !== undefined) {
+        if (currentMode === 'voltage') {
+          display.textContent = reading.toFixed(2) + ' V';
+        } else if (currentMode === 'resistance') {
+          display.textContent = reading + ' Ω';
+        } else {
+          display.textContent = reading.toFixed(3) + ' A';
+        }
+      } else {
+        display.textContent = 'OL';
+      }
+    }
+
+    function checkAnswer() {
+      const task = tasks[currentTask];
+      const feedback = document.getElementById('feedback');
+
+      // Check if correct mode
+      if (currentMode !== task.mode) {
+        feedback.textContent = 'Wrong mode! Check the task requirements.';
+        feedback.className = 'feedback incorrect';
+        return;
+      }
+
+      // Check if correct points selected
+      const sortedSelected = [...selectedPoints].sort();
+      const sortedRequired = [...task.points].sort();
+
+      if (sortedSelected.join('-') !== sortedRequired.join('-')) {
+        feedback.textContent = 'Wrong test points! Read the task again.';
+        feedback.className = 'feedback incorrect';
+        return;
+      }
+
+      // Check reading
+      const key = selectedPoints.join('-');
+      const reading = readings[currentMode]?.[key];
+
+      if (Math.abs(reading - task.answer) <= task.tolerance) {
+        score += 500;
+        document.getElementById('score').textContent = score;
+        feedback.textContent = 'CORRECT! +500 points';
+        feedback.className = 'feedback correct';
+
+        // Report score to parent
+        if (window.SimulatorBridge) {
+          window.SimulatorBridge.sendScore(score);
+          window.SimulatorBridge.sendCheckpoint(`Task ${currentTask + 1} complete`);
+        }
+
+        // Next task
+        currentTask++;
+        if (currentTask >= tasks.length) {
+          feedback.textContent = 'ALL TASKS COMPLETE! Final score: ' + score;
+          if (window.SimulatorBridge) {
+            window.SimulatorBridge.complete(score);
+          }
+        } else {
+          setTimeout(() => {
+            document.getElementById('task').innerHTML = `<strong>TASK ${currentTask + 1}:</strong> ${tasks[currentTask].text}`;
+            selectedPoints = [];
+            document.querySelectorAll('.test-point').forEach(el => el.classList.remove('selected'));
+            updateDisplay();
+            feedback.textContent = '';
+            feedback.className = 'feedback';
+          }, 1500);
+        }
+      } else {
+        feedback.textContent = 'Reading incorrect. Try again!';
+        feedback.className = 'feedback incorrect';
+      }
+    }
+
+    // Initialize
+    document.getElementById('task').innerHTML = `<strong>TASK 1:</strong> ${tasks[0].text}`;
+  </script>
+</body>
+</html>

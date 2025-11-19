@@ -64,6 +64,9 @@ model User {
   progress        UserProgress[]
   badges          UserBadge[]
   assessments     UserAssessment[]
+  part145Reviews  Part145Review[]
+  studentFeedback StudentFeedback[]
+  abTestResults   ABTestResult[]
 
   @@index([email])
   @@index([companyId])
@@ -104,9 +107,13 @@ model Module {
   updatedAt        DateTime @updatedAt
 
   // Relations
-  course      Course           @relation(fields: [courseId], references: [id], onDelete: Cascade)
-  progress    UserProgress[]
-  assessments Assessment[]
+  course          Course           @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  progress        UserProgress[]
+  assessments     Assessment[]
+  contentReviews  ContentReview[]
+  studentFeedback StudentFeedback[]
+  abTests         ABTest[]
+  agentUpdateLogs AgentUpdateLog[]
 
   @@index([courseId])
   @@index([orderIndex])
@@ -211,4 +218,318 @@ model UserAssessment {
   @@index([userId])
   @@index([assessmentId])
   @@index([passed])
+}
+
+// ==========================================
+// CONTINUOUS IMPROVEMENT SYSTEM
+// ==========================================
+
+// Enums for Content Review System
+enum ReviewStatus {
+  PENDING
+  IN_REVIEW
+  APPROVED
+  REJECTED
+  NEEDS_REVISION
+  ARCHIVED
+}
+
+enum ReviewTriggerType {
+  NEW_CONTENT
+  LOW_PERFORMANCE
+  CONTENT_AGE
+  REGULATION_CHANGE
+  INDUSTRY_UPDATE
+  MANUAL_REQUEST
+  STUDENT_FEEDBACK
+}
+
+enum ReviewPriority {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum FeedbackType {
+  DIFFICULTY
+  CONFUSION
+  SUCCESS
+  SKIP
+  GENERAL
+}
+
+enum ABTestStatus {
+  DRAFT
+  RUNNING
+  PAUSED
+  COMPLETED
+  ARCHIVED
+}
+
+// Content Review model - tracks review requests and status
+model ContentReview {
+  id              String            @id @default(cuid())
+  moduleId        String
+  triggerType     ReviewTriggerType
+  triggerReason   String?           // Detailed reason for trigger
+  status          ReviewStatus      @default(PENDING)
+  priority        ReviewPriority    @default(MEDIUM)
+  assignedTo      String?           // User ID of reviewer
+  submittedBy     String?           // User ID who submitted
+  reviewNotes     String?           // Notes from reviewer
+  aiSuggestions   Json?             // AI-generated improvement suggestions
+  performanceData Json?             // Analytics data that triggered review
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+  completedAt     DateTime?
+  dueDate         DateTime?
+
+  // Relations
+  module          Module            @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  part145Reviews  Part145Review[]
+  contentVariants ContentVariant[]
+
+  @@index([moduleId])
+  @@index([status])
+  @@index([priority])
+  @@index([triggerType])
+  @@index([assignedTo])
+  @@index([createdAt])
+}
+
+// Part 145 Expert Review model
+model Part145Review {
+  id                  String        @id @default(cuid())
+  contentReviewId     String
+  reviewerId          String        // User ID of Part 145 expert
+
+  // Part 145 Validation Criteria (1-5 rating)
+  shopFloorRelevance  Int           @default(0)
+  technicalAccuracy   Int           @default(0)
+  practicalApplicability Int        @default(0)
+  safetyCompliance    Int           @default(0)
+  toolAvailability    Int           @default(0)
+  realWorldScenarios  Int           @default(0)
+
+  overallScore        Int           @default(0)
+  certified           Boolean       @default(false)
+  certificationDate   DateTime?
+
+  // Detailed feedback
+  findings            Json?         // Array of findings
+  recommendations     Json?         // Array of recommendations
+  requiredActions     Json?         // Required actions before certification
+  comments            String?
+
+  createdAt           DateTime      @default(now())
+  updatedAt           DateTime      @updatedAt
+
+  // Relations
+  contentReview       ContentReview @relation(fields: [contentReviewId], references: [id], onDelete: Cascade)
+  reviewer            User          @relation(fields: [reviewerId], references: [id], onDelete: Cascade)
+
+  @@index([contentReviewId])
+  @@index([reviewerId])
+  @@index([certified])
+  @@index([overallScore])
+}
+
+// Student Feedback model
+model StudentFeedback {
+  id              String       @id @default(cuid())
+  moduleId        String
+  userId          String
+  feedbackType    FeedbackType
+
+  // Ratings and metrics
+  difficultyRating Int?        // 1-5 scale
+  confusionPoints Json?        // Array of specific confusion points
+  successStory    String?      // What worked well
+  timeToComplete  Int?         // Actual time in minutes
+  expectedTime    Int?         // Expected time in minutes
+  skippedSections Json?        // Array of skipped section IDs
+
+  // Detailed feedback
+  comments        String?
+  suggestions     String?
+  wouldRecommend  Boolean?
+
+  // Processing status
+  processed       Boolean      @default(false)
+  processedAt     DateTime?
+  actionTaken     String?
+
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  // Relations
+  module          Module       @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  user            User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([moduleId])
+  @@index([userId])
+  @@index([feedbackType])
+  @@index([processed])
+  @@index([createdAt])
+}
+
+// A/B Test model
+model ABTest {
+  id              String       @id @default(cuid())
+  moduleId        String
+  name            String
+  description     String?
+  hypothesis      String?      // What we're testing
+  status          ABTestStatus @default(DRAFT)
+
+  // Test configuration
+  testType        String       // explanation, game_style, assessment, difficulty
+  targetMetric    String       // completion_rate, score, time_to_complete, engagement
+  minSampleSize   Int          @default(100)
+  confidenceLevel Float        @default(0.95)
+
+  // Results
+  winningVariant  String?      // ID of winning variant
+  statisticalSignificance Float?
+  resultsSummary  Json?
+
+  // Timing
+  startedAt       DateTime?
+  endedAt         DateTime?
+  autoAdopt       Boolean      @default(true)
+
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  // Relations
+  module          Module       @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  variants        ContentVariant[]
+  results         ABTestResult[]
+
+  @@index([moduleId])
+  @@index([status])
+  @@index([testType])
+}
+
+// Content Variant model - different versions for A/B testing
+model ContentVariant {
+  id              String        @id @default(cuid())
+  contentReviewId String?       // Optional link to review
+  abTestId        String?       // Optional link to A/B test
+
+  name            String        // e.g., "Control", "Variant A", "Variant B"
+  description     String?
+  variantType     String        // explanation, example, assessment, simulation
+  content         Json          // The actual variant content
+
+  // Performance metrics
+  impressions     Int           @default(0)
+  completions     Int           @default(0)
+  avgScore        Float?
+  avgTimeSpent    Float?
+  engagementScore Float?
+
+  isControl       Boolean       @default(false)
+  isActive        Boolean       @default(true)
+  isWinner        Boolean       @default(false)
+
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  // Relations
+  contentReview   ContentReview? @relation(fields: [contentReviewId], references: [id], onDelete: SetNull)
+  abTest          ABTest?       @relation(fields: [abTestId], references: [id], onDelete: Cascade)
+  results         ABTestResult[]
+
+  @@index([contentReviewId])
+  @@index([abTestId])
+  @@index([isActive])
+  @@index([isWinner])
+}
+
+// A/B Test Result model - tracks individual user results
+model ABTestResult {
+  id              String         @id @default(cuid())
+  abTestId        String
+  variantId       String
+  userId          String
+
+  // Metrics
+  completed       Boolean        @default(false)
+  score           Float?
+  timeSpent       Int?           // seconds
+  engagementScore Float?
+
+  // Additional data
+  metadata        Json?
+
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  // Relations
+  abTest          ABTest         @relation(fields: [abTestId], references: [id], onDelete: Cascade)
+  variant         ContentVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  user            User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([abTestId, userId])
+  @@index([abTestId])
+  @@index([variantId])
+  @@index([userId])
+  @@index([completed])
+}
+
+// Review Trigger Configuration model
+model ReviewTriggerConfig {
+  id              String            @id @default(cuid())
+  name            String
+  triggerType     ReviewTriggerType
+  isActive        Boolean           @default(true)
+
+  // Trigger conditions (JSON for flexibility)
+  conditions      Json              // e.g., { "performanceThreshold": 60, "ageInDays": 180 }
+  priority        ReviewPriority    @default(MEDIUM)
+
+  // Notification settings
+  notifyAdmins    Boolean           @default(true)
+  autoAssign      Boolean           @default(false)
+
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  @@index([triggerType])
+  @@index([isActive])
+}
+
+// Agent Update Log model - tracks AI-powered content updates
+model AgentUpdateLog {
+  id              String   @id @default(cuid())
+  moduleId        String
+  contentReviewId String?
+
+  updateType      String   // regenerate_section, add_example, create_practice, update_simulation
+  targetSection   String?
+
+  originalContent Json?
+  generatedContent Json
+
+  promptUsed      String?
+  modelUsed       String?
+
+  accepted        Boolean  @default(false)
+  acceptedBy      String?  // User ID
+  acceptedAt      DateTime?
+
+  feedback        String?
+
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  // Relations
+  module          Module   @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+
+  @@index([moduleId])
+  @@index([contentReviewId])
+  @@index([updateType])
+  @@index([accepted])
 }

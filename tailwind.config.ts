@@ -50,6 +50,43 @@ const config: Config = {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
         },
+        // Retro color scheme
+        retro: {
+          orange: {
+            DEFAULT: "hsl(var(--retro-orange))",
+            light: "hsl(var(--retro-orange-light))",
+          },
+          teal: {
+            DEFAULT: "hsl(var(--retro-teal))",
+            light: "hsl(var(--retro-teal-light))",
+          },
+          yellow: {
+            DEFAULT: "hsl(var(--retro-yellow))",
+            light: "hsl(var(--retro-yellow-light))",
+          },
+          pink: {
+            DEFAULT: "hsl(var(--retro-pink))",
+            light: "hsl(var(--retro-pink-light))",
+          },
+          purple: {
+            DEFAULT: "hsl(var(--retro-purple))",
+            light: "hsl(var(--retro-purple-light))",
+          },
+          green: {
+            DEFAULT: "hsl(var(--retro-green))",
+            light: "hsl(var(--retro-green-light))",
+          },
+          cream: "hsl(var(--retro-cream))",
+          brown: "hsl(var(--retro-brown))",
+        },
+        chart: {
+          1: "hsl(var(--chart-1))",
+          2: "hsl(var(--chart-2))",
+          3: "hsl(var(--chart-3))",
+          4: "hsl(var(--chart-4))",
+          5: "hsl(var(--chart-5))",
+          6: "hsl(var(--chart-6))",
+        },
       },
       borderRadius: {
         lg: "var(--radius)",

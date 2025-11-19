@@ -24,6 +24,30 @@
     --input: 214.3 31.8% 91.4%;
     --ring: 222.2 84% 4.9%;
     --radius: 0.5rem;
+
+    /* Retro color scheme for admin dashboard */
+    --retro-orange: 24 95% 53%;
+    --retro-orange-light: 31 97% 72%;
+    --retro-teal: 174 72% 40%;
+    --retro-teal-light: 174 72% 56%;
+    --retro-yellow: 45 93% 58%;
+    --retro-yellow-light: 48 96% 76%;
+    --retro-pink: 340 82% 59%;
+    --retro-pink-light: 340 82% 76%;
+    --retro-purple: 262 83% 58%;
+    --retro-purple-light: 262 83% 76%;
+    --retro-green: 142 71% 45%;
+    --retro-green-light: 142 69% 62%;
+    --retro-cream: 45 29% 97%;
+    --retro-brown: 24 39% 25%;
+
+    /* Chart colors */
+    --chart-1: 174 72% 40%;
+    --chart-2: 24 95% 53%;
+    --chart-3: 45 93% 58%;
+    --chart-4: 340 82% 59%;
+    --chart-5: 262 83% 58%;
+    --chart-6: 142 71% 45%;
   }
 
   .dark {
@@ -46,6 +70,30 @@
     --border: 217.2 32.6% 17.5%;
     --input: 217.2 32.6% 17.5%;
     --ring: 212.7 26.8% 83.9%;
+
+    /* Retro color scheme for admin dashboard (dark mode) */
+    --retro-orange: 24 95% 53%;
+    --retro-orange-light: 24 90% 40%;
+    --retro-teal: 174 72% 50%;
+    --retro-teal-light: 174 60% 35%;
+    --retro-yellow: 45 93% 58%;
+    --retro-yellow-light: 45 85% 45%;
+    --retro-pink: 340 82% 59%;
+    --retro-pink-light: 340 70% 45%;
+    --retro-purple: 262 83% 58%;
+    --retro-purple-light: 262 70% 45%;
+    --retro-green: 142 71% 45%;
+    --retro-green-light: 142 60% 35%;
+    --retro-cream: 222.2 30% 12%;
+    --retro-brown: 24 39% 70%;
+
+    /* Chart colors */
+    --chart-1: 174 72% 50%;
+    --chart-2: 24 95% 53%;
+    --chart-3: 45 93% 58%;
+    --chart-4: 340 82% 59%;
+    --chart-5: 262 83% 58%;
+    --chart-6: 142 71% 45%;
   }
 }
 

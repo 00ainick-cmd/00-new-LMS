@@ -30,6 +30,30 @@ enum BadgeCategory {
   SPECIAL
 }
 
+enum SimulationStatus {
+  DRAFT
+  GENERATING
+  PREVIEW
+  TESTING
+  APPROVED
+  DEPLOYED
+  ARCHIVED
+}
+
+enum VisualStyle {
+  REALISTIC
+  RETRO
+  SCHEMATIC
+  MINIMALIST
+}
+
+enum DifficultyLevel {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+  EXPERT
+}
+
 // Companies table
 model Company {
   id               String           @id @default(cuid())
@@ -64,6 +88,7 @@ model User {
   progress        UserProgress[]
   badges          UserBadge[]
   assessments     UserAssessment[]
+  simulations     Simulation[]
 
   @@index([email])
   @@index([companyId])
@@ -107,6 +132,7 @@ model Module {
   course      Course           @relation(fields: [courseId], references: [id], onDelete: Cascade)
   progress    UserProgress[]
   assessments Assessment[]
+  simulations Simulation[]
 
   @@index([courseId])
   @@index([orderIndex])
@@ -211,4 +237,84 @@ model UserAssessment {
   @@index([userId])
   @@index([assessmentId])
   @@index([passed])
+}
+
+// Simulations table
+model Simulation {
+  id                String           @id @default(cuid())
+  title             String
+  description       String?
+  system            String           // e.g., "Pitot-Static System"
+  faultScenarios    Json             // Array of fault scenario objects
+  difficultyLevel   DifficultyLevel  @default(INTERMEDIATE)
+  visualStyle       VisualStyle      @default(REALISTIC)
+  learningObjectives Json            // Array of learning objective strings
+
+  // Generated content
+  htmlCode          String?          @db.Text
+  jsCode            String?          @db.Text
+  cssCode           String?          @db.Text
+
+  // Deployment info
+  status            SimulationStatus @default(DRAFT)
+  cdnUrl            String?
+  thumbnailUrl      String?
+  metadata          Json?            // Additional metadata
+
+  // Scoring and testing
+  scoringMechanism  Json?            // Scoring rules
+  helpDocumentation String?          @db.Text
+  testResults       Json?            // Test results from preview
+
+  // Relations
+  createdById       String?
+  moduleId          String?
+
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+  deployedAt        DateTime?
+
+  // Relations
+  createdBy         User?            @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  module            Module?          @relation(fields: [moduleId], references: [id], onDelete: SetNull)
+  variations        SimulationVariation[]
+
+  @@index([system])
+  @@index([status])
+  @@index([difficultyLevel])
+  @@index([createdById])
+}
+
+// SimulationVariation table
+model SimulationVariation {
+  id              String          @id @default(cuid())
+  simulationId    String
+  title           String
+  variationType   String          // e.g., "aircraft_type", "difficulty", "time_challenge", "multiplayer"
+  description     String?
+
+  // Variation-specific content
+  htmlCode        String?         @db.Text
+  jsCode          String?         @db.Text
+  cssCode         String?         @db.Text
+
+  // Deployment
+  cdnUrl          String?
+  isDeployed      Boolean         @default(false)
+
+  // Metadata
+  aircraftType    String?         // For aircraft variations
+  faultCombination Json?          // For fault variations
+  timeLimit       Int?            // For time challenges (in seconds)
+  isMultiplayer   Boolean         @default(false)
+
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  // Relations
+  simulation      Simulation      @relation(fields: [simulationId], references: [id], onDelete: Cascade)
+
+  @@index([simulationId])
+  @@index([variationType])
+  @@index([isDeployed])
 }

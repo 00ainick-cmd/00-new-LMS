@@ -8,9 +8,14 @@ import {
   UserBadge,
   Assessment,
   UserAssessment,
+  Simulation,
+  SimulationVariation,
   UserRole,
   SubscriptionType,
-  BadgeCategory
+  BadgeCategory,
+  SimulationStatus,
+  VisualStyle,
+  DifficultyLevel
 } from "@prisma/client"
 
 // Re-export Prisma types
@@ -24,9 +29,11 @@ export type {
   UserBadge,
   Assessment,
   UserAssessment,
+  Simulation,
+  SimulationVariation,
 }
 
-export { UserRole, SubscriptionType, BadgeCategory }
+export { UserRole, SubscriptionType, BadgeCategory, SimulationStatus, VisualStyle, DifficultyLevel }
 
 // Extended types with relations
 export type UserWithCompany = User & {
@@ -87,4 +94,43 @@ export interface DashboardStats {
   totalModules: number
   totalPoints: number
   streakDays: number
+}
+
+// Simulation types
+export type SimulationWithRelations = Simulation & {
+  createdBy: Pick<User, "id" | "firstName" | "lastName" | "email"> | null
+  module: Pick<Module, "id" | "title"> | null
+  variations: SimulationVariation[]
+}
+
+export interface FaultScenario {
+  id: string
+  name: string
+  description: string
+  severity: "low" | "medium" | "high" | "critical"
+}
+
+export interface ScoringMechanism {
+  maxScore: number
+  faultIdentification: number
+  correctProcedure: number
+  timeBonus: number
+}
+
+export interface SimulationMetadata {
+  deployedAt: string
+  cdnRegion: string
+  version: string
+  fileSize: {
+    html: number
+    js: number
+    css: number
+    total: number
+  }
+}
+
+export interface SimulationTestResult {
+  name: string
+  status: "pass" | "fail" | "warning"
+  message: string
 }

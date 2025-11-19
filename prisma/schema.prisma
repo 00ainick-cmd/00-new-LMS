@@ -64,6 +64,8 @@ model User {
   progress        UserProgress[]
   badges          UserBadge[]
   assessments     UserAssessment[]
+  workflows       AgentWorkflow[]
+  agentJobs       AgentJob[]
 
   @@index([email])
   @@index([companyId])
@@ -211,4 +213,176 @@ model UserAssessment {
   @@index([userId])
   @@index([assessmentId])
   @@index([passed])
+}
+
+// Agent System Enums
+enum AgentCategory {
+  CONTENT_CREATION
+  QUALITY_REVIEW
+  SYSTEM
+}
+
+enum AgentStatus {
+  IDLE
+  BUSY
+  ERROR
+  OFFLINE
+}
+
+enum JobStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+  CANCELLED
+}
+
+enum WorkflowStatus {
+  DRAFT
+  ACTIVE
+  ARCHIVED
+}
+
+// AI Agents table
+model Agent {
+  id          String        @id @default(cuid())
+  name        String        @unique
+  slug        String        @unique
+  description String
+  category    AgentCategory
+  status      AgentStatus   @default(IDLE)
+  icon        String        @default("bot")
+  color       String        @default("#3B82F6")
+  endpoint    String        // API endpoint path
+  parameters  Json          // Input parameters schema
+  outputs     Json          // Output schema
+  isActive    Boolean       @default(true)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  // Relations
+  workflowSteps WorkflowStep[]
+  jobs          AgentJob[]
+
+  @@index([category])
+  @@index([status])
+  @@index([slug])
+}
+
+// Agent Workflows table
+model AgentWorkflow {
+  id          String         @id @default(cuid())
+  name        String
+  description String?
+  status      WorkflowStatus @default(DRAFT)
+  isTemplate  Boolean        @default(false)
+  createdById String
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  // Relations
+  createdBy User           @relation(fields: [createdById], references: [id], onDelete: Cascade)
+  steps     WorkflowStep[]
+  runs      WorkflowRun[]
+
+  @@index([status])
+  @@index([createdById])
+  @@index([isTemplate])
+}
+
+// Workflow Steps table
+model WorkflowStep {
+  id            String  @id @default(cuid())
+  workflowId    String
+  agentId       String
+  stepOrder     Int
+  name          String
+  inputMapping  Json?   // Map previous step outputs to this step's inputs
+  configuration Json?   // Step-specific configuration
+
+  // Relations
+  workflow AgentWorkflow @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+  agent    Agent         @relation(fields: [agentId], references: [id], onDelete: Cascade)
+
+  @@unique([workflowId, stepOrder])
+  @@index([workflowId])
+  @@index([agentId])
+}
+
+// Workflow Runs table
+model WorkflowRun {
+  id          String    @id @default(cuid())
+  workflowId  String
+  status      JobStatus @default(PENDING)
+  currentStep Int       @default(0)
+  input       Json?     // Initial input data
+  output      Json?     // Final output data
+  error       String?
+  startedAt   DateTime?
+  completedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  // Relations
+  workflow AgentWorkflow @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+  jobs     AgentJob[]
+
+  @@index([workflowId])
+  @@index([status])
+}
+
+// Agent Jobs table (Queue)
+model AgentJob {
+  id            String    @id @default(cuid())
+  agentId       String
+  workflowRunId String?
+  status        JobStatus @default(PENDING)
+  priority      Int       @default(0)
+  input         Json      // Input parameters
+  output        Json?     // Generated output
+  error         String?
+  progress      Int       @default(0) // 0-100
+  attempts      Int       @default(0)
+  maxAttempts   Int       @default(3)
+  scheduledFor  DateTime  @default(now())
+  startedAt     DateTime?
+  completedAt   DateTime?
+  createdById   String
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  // Relations
+  agent       Agent        @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  workflowRun WorkflowRun? @relation(fields: [workflowRunId], references: [id], onDelete: SetNull)
+  createdBy   User         @relation(fields: [createdById], references: [id], onDelete: Cascade)
+  content     GeneratedContent[]
+
+  @@index([agentId])
+  @@index([status])
+  @@index([priority])
+  @@index([scheduledFor])
+  @@index([createdById])
+}
+
+// Generated Content table (versioned storage)
+model GeneratedContent {
+  id          String   @id @default(cuid())
+  jobId       String
+  title       String
+  contentType String   // lesson, quiz, material, simulation, etc.
+  content     Json     // The generated content
+  version     Int      @default(1)
+  githubPath  String?  // Path if committed to GitHub
+  githubSha   String?  // Commit SHA
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  job AgentJob @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@index([jobId])
+  @@index([contentType])
+  @@index([version])
+  @@index([githubPath])
 }

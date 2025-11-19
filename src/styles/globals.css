@@ -1,0 +1,282 @@
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --retro-dark: #0d1117;
+  --retro-darker: #010409;
+  --retro-gray: #161b22;
+  --retro-border: #30363d;
+  --retro-text: #c9d1d9;
+  --retro-accent: #58a6ff;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  padding: 0;
+  margin: 0;
+  font-family: 'JetBrains Mono', monospace;
+  background-color: var(--retro-darker);
+  color: var(--retro-text);
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--retro-darker);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--retro-border);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--retro-accent);
+}
+
+/* Pixel art animations */
+@keyframes pixelWalk {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(2px) translateY(-2px); }
+  50% { transform: translateX(4px); }
+  75% { transform: translateX(2px) translateY(-2px); }
+}
+
+@keyframes pixelJump {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+@keyframes scanline {
+  0% { transform: translateY(-100%); }
+  100% { transform: translateY(100%); }
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+@keyframes glitch {
+  0% { transform: translate(0); }
+  20% { transform: translate(-2px, 2px); }
+  40% { transform: translate(-2px, -2px); }
+  60% { transform: translate(2px, 2px); }
+  80% { transform: translate(2px, -2px); }
+  100% { transform: translate(0); }
+}
+
+/* Retro button styles */
+.retro-btn {
+  @apply px-4 py-2 font-pixel text-xs uppercase tracking-wider;
+  @apply bg-retro-gray border-2 border-retro-border;
+  @apply hover:border-retro-accent hover:text-retro-accent;
+  @apply transition-all duration-150;
+  @apply active:translate-y-0.5;
+  box-shadow: 4px 4px 0 0 rgba(88, 166, 255, 0.2);
+}
+
+.retro-btn:hover {
+  box-shadow: 2px 2px 0 0 rgba(88, 166, 255, 0.4);
+}
+
+.retro-btn-primary {
+  @apply bg-retro-accent text-retro-darker border-retro-accent;
+  @apply hover:bg-retro-accent/80 hover:text-retro-darker;
+}
+
+/* Input styles */
+.retro-input {
+  @apply w-full px-4 py-3 bg-retro-darker border-2 border-retro-border;
+  @apply text-retro-text placeholder-retro-text-secondary;
+  @apply focus:outline-none focus:border-retro-accent;
+  @apply transition-colors duration-150;
+}
+
+/* Card styles */
+.retro-card {
+  @apply bg-retro-gray border-2 border-retro-border;
+  @apply p-4;
+  box-shadow: 4px 4px 0 0 rgba(88, 166, 255, 0.1);
+}
+
+/* Typing indicator dots */
+.typing-dots span {
+  @apply inline-block w-2 h-2 rounded-full bg-retro-accent;
+  animation: typingDots 1.4s infinite ease-in-out both;
+}
+
+.typing-dots span:nth-child(1) { animation-delay: -0.32s; }
+.typing-dots span:nth-child(2) { animation-delay: -0.16s; }
+
+/* Pixel sprite for typing indicator */
+.pixel-sprite {
+  image-rendering: pixelated;
+  image-rendering: -moz-crisp-edges;
+  image-rendering: crisp-edges;
+}
+
+/* Status indicators */
+.status-online { @apply bg-retro-green; }
+.status-away { @apply bg-retro-yellow; }
+.status-busy { @apply bg-retro-red; }
+.status-offline { @apply bg-retro-text-secondary; }
+
+/* Message styles */
+.message-content {
+  @apply leading-relaxed;
+  word-wrap: break-word;
+}
+
+.message-content code {
+  @apply bg-retro-darker px-1.5 py-0.5 rounded text-retro-pink font-mono text-sm;
+}
+
+.message-content pre {
+  @apply bg-retro-darker p-4 rounded-lg my-2 overflow-x-auto;
+}
+
+.message-content pre code {
+  @apply bg-transparent p-0;
+}
+
+.message-content a {
+  @apply text-retro-accent hover:underline;
+}
+
+.message-content blockquote {
+  @apply border-l-4 border-retro-accent pl-4 my-2 text-retro-text-secondary;
+}
+
+/* Mention highlight */
+.mention {
+  @apply bg-retro-accent/20 text-retro-accent px-1 rounded cursor-pointer;
+  @apply hover:bg-retro-accent/30;
+}
+
+/* Unread indicator */
+.unread-badge {
+  @apply absolute -top-1 -right-1 w-5 h-5 bg-retro-red rounded-full;
+  @apply flex items-center justify-center text-xs font-bold;
+  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+/* Channel list hover effects */
+.channel-item {
+  @apply relative overflow-hidden;
+}
+
+.channel-item::before {
+  content: '';
+  @apply absolute inset-0 bg-retro-accent/0 transition-colors duration-150;
+}
+
+.channel-item:hover::before {
+  @apply bg-retro-accent/10;
+}
+
+/* Code syntax highlighting overrides */
+.hljs {
+  @apply bg-transparent !important;
+}
+
+/* Emoji picker overrides */
+em-emoji-picker {
+  --background-rgb: 22, 27, 34;
+  --border-color: var(--retro-border);
+  --category-icon-size: 18px;
+  --color-border: var(--retro-border);
+  --font-family: 'JetBrains Mono', monospace;
+  --font-size: 14px;
+  --rgb-accent: 88, 166, 255;
+  --rgb-background: 22, 27, 34;
+  --rgb-input: 13, 17, 23;
+  --shadow: none;
+}
+
+/* Toast notifications */
+.toast-retro {
+  @apply bg-retro-gray border-2 border-retro-border text-retro-text;
+  box-shadow: 4px 4px 0 0 rgba(88, 166, 255, 0.2);
+}
+
+/* File upload drag area */
+.dropzone {
+  @apply border-2 border-dashed border-retro-border p-8 text-center;
+  @apply transition-colors duration-150;
+}
+
+.dropzone.active {
+  @apply border-retro-accent bg-retro-accent/10;
+}
+
+/* Modal backdrop */
+.modal-backdrop {
+  @apply fixed inset-0 bg-black/70 backdrop-blur-sm;
+  @apply flex items-center justify-center;
+  @apply z-50;
+}
+
+/* Reaction popup */
+.reaction-popup {
+  @apply absolute bg-retro-gray border-2 border-retro-border p-2 rounded-lg;
+  @apply flex gap-1;
+  box-shadow: 4px 4px 0 0 rgba(88, 166, 255, 0.2);
+}
+
+/* Thread connector line */
+.thread-line {
+  @apply absolute left-5 top-10 bottom-0 w-0.5 bg-retro-border;
+}
+
+/* Pixel art emojis */
+.pixel-emoji {
+  image-rendering: pixelated;
+  @apply inline-block;
+}
+
+/* Join message animation */
+.join-message {
+  animation: slideIn 0.3s ease-out, fadeIn 0.3s ease-out;
+}
+
+/* Scanline effect (subtle) */
+.scanline-effect::after {
+  content: '';
+  @apply absolute inset-0 pointer-events-none;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(0, 0, 0, 0.03),
+    rgba(0, 0, 0, 0.03) 1px,
+    transparent 1px,
+    transparent 2px
+  );
+}
+
+/* Selection */
+::selection {
+  @apply bg-retro-accent/40 text-white;
+}
+
+/* Focus visible */
+:focus-visible {
+  @apply outline-2 outline-offset-2 outline-retro-accent;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .font-pixel {
+    font-size: 8px;
+  }
+}

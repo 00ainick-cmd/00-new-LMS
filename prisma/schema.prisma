@@ -1,0 +1,265 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String    @id @default(cuid())
+  username      String    @unique
+  email         String    @unique
+  password      String
+  displayName   String?
+  avatar        String?
+  status        String    @default("offline") // online, offline, away, busy
+  statusMessage String?
+  role          String    @default("user") // user, moderator, admin
+  isMuted       Boolean   @default(false)
+  mutedUntil    DateTime?
+  isBanned      Boolean   @default(false)
+  bannedUntil   DateTime?
+  banReason     String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  lastSeen      DateTime  @default(now())
+
+  // Relations
+  messages          Message[]
+  reactions         Reaction[]
+  channelMemberships ChannelMember[]
+  sentDMs           DirectMessage[]    @relation("SentDMs")
+  receivedDMs       DirectMessage[]    @relation("ReceivedDMs")
+  notifications     Notification[]
+  readReceipts      ReadReceipt[]
+  flags             MessageFlag[]      @relation("FlaggedBy")
+  mentions          Mention[]
+  notificationPrefs NotificationPref[]
+  editHistory       MessageEdit[]
+
+  @@index([username])
+  @@index([email])
+}
+
+model Channel {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  description String?
+  topic       String?
+  isDefault   Boolean  @default(false)
+  isArchived  Boolean  @default(false)
+  isPrivate   Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  messages Message[]
+  members  ChannelMember[]
+
+  @@index([name])
+}
+
+model ChannelMember {
+  id               String   @id @default(cuid())
+  userId           String
+  channelId        String
+  lastReadAt       DateTime @default(now())
+  notificationPref String   @default("all") // all, mentions, none
+  joinedAt         DateTime @default(now())
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  channel Channel @relation(fields: [channelId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, channelId])
+  @@index([userId])
+  @@index([channelId])
+}
+
+model Message {
+  id        String    @id @default(cuid())
+  content   String
+  userId    String
+  channelId String
+  parentId  String?   // For threading
+  isEdited  Boolean   @default(false)
+  isDeleted Boolean   @default(false)
+  hasCode   Boolean   @default(false)
+  codeLanguage String?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  // Relations
+  user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  channel   Channel     @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  parent    Message?    @relation("MessageThread", fields: [parentId], references: [id])
+  replies   Message[]   @relation("MessageThread")
+  reactions Reaction[]
+  flags     MessageFlag[]
+  mentions  Mention[]
+  attachments Attachment[]
+  editHistory MessageEdit[]
+
+  @@index([channelId])
+  @@index([userId])
+  @@index([parentId])
+  @@index([createdAt])
+}
+
+model MessageEdit {
+  id        String   @id @default(cuid())
+  messageId String
+  userId    String
+  oldContent String
+  newContent String
+  editedAt  DateTime @default(now())
+
+  message Message @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([messageId])
+}
+
+model Attachment {
+  id        String   @id @default(cuid())
+  messageId String
+  filename  String
+  fileType  String
+  fileSize  Int
+  url       String
+  createdAt DateTime @default(now())
+
+  message Message @relation(fields: [messageId], references: [id], onDelete: Cascade)
+
+  @@index([messageId])
+}
+
+model Reaction {
+  id        String   @id @default(cuid())
+  emoji     String
+  userId    String
+  messageId String
+  createdAt DateTime @default(now())
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  message Message @relation(fields: [messageId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, messageId, emoji])
+  @@index([messageId])
+}
+
+model DirectMessage {
+  id         String   @id @default(cuid())
+  content    String
+  senderId   String
+  receiverId String
+  isRead     Boolean  @default(false)
+  isEdited   Boolean  @default(false)
+  isDeleted  Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  sender   User @relation("SentDMs", fields: [senderId], references: [id], onDelete: Cascade)
+  receiver User @relation("ReceivedDMs", fields: [receiverId], references: [id], onDelete: Cascade)
+
+  @@index([senderId])
+  @@index([receiverId])
+  @@index([createdAt])
+}
+
+model ReadReceipt {
+  id        String   @id @default(cuid())
+  dmId      String
+  userId    String
+  readAt    DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([dmId, userId])
+  @@index([dmId])
+}
+
+model Mention {
+  id        String   @id @default(cuid())
+  messageId String
+  userId    String
+  createdAt DateTime @default(now())
+
+  message Message @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([messageId, userId])
+  @@index([userId])
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  type      String   // mention, dm, reaction, system
+  title     String
+  content   String
+  link      String?
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([createdAt])
+}
+
+model NotificationPref {
+  id           String  @id @default(cuid())
+  userId       String
+  mentions     Boolean @default(true)
+  directMessages Boolean @default(true)
+  reactions    Boolean @default(true)
+  sounds       Boolean @default(true)
+  desktop      Boolean @default(true)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId])
+}
+
+model MessageFlag {
+  id        String   @id @default(cuid())
+  messageId String
+  userId    String
+  reason    String
+  status    String   @default("pending") // pending, reviewed, dismissed
+  notes     String?
+  createdAt DateTime @default(now())
+  reviewedAt DateTime?
+
+  message Message @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  user    User    @relation("FlaggedBy", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([messageId])
+  @@index([status])
+}
+
+model WordFilter {
+  id        String   @id @default(cuid())
+  word      String   @unique
+  action    String   @default("block") // block, warn, replace
+  replacement String?
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  @@index([word])
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  action    String
+  userId    String?
+  targetId  String?
+  targetType String?
+  details   String?
+  createdAt DateTime @default(now())
+
+  @@index([action])
+  @@index([createdAt])
+}

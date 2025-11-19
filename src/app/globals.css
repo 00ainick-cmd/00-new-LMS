@@ -1,0 +1,188 @@
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Base styles */
+:root {
+  --arcade-bg: #0a0a0a;
+  --arcade-card: #1a1a1a;
+  --neon-cyan: #00ffff;
+  --neon-magenta: #ff00ff;
+  --neon-yellow: #ffff00;
+  --neon-green: #00ff00;
+}
+
+body {
+  background-color: var(--arcade-bg);
+  color: #ffffff;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* Scanline overlay effect */
+.scanline-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 9999;
+  overflow: hidden;
+}
+
+.scanline-overlay::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 200%;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0, 0, 0, 0.1) 2px,
+    rgba(0, 0, 0, 0.1) 4px
+  );
+  animation: scanline 8s linear infinite;
+}
+
+/* CRT screen flicker effect */
+.crt-flicker {
+  animation: flicker 0.15s infinite;
+}
+
+/* Neon text glow */
+.neon-text-cyan {
+  color: var(--neon-cyan);
+  text-shadow: 0 0 10px var(--neon-cyan), 0 0 20px var(--neon-cyan), 0 0 30px var(--neon-cyan);
+}
+
+.neon-text-magenta {
+  color: var(--neon-magenta);
+  text-shadow: 0 0 10px var(--neon-magenta), 0 0 20px var(--neon-magenta), 0 0 30px var(--neon-magenta);
+}
+
+.neon-text-yellow {
+  color: var(--neon-yellow);
+  text-shadow: 0 0 10px var(--neon-yellow), 0 0 20px var(--neon-yellow), 0 0 30px var(--neon-yellow);
+}
+
+.neon-text-green {
+  color: var(--neon-green);
+  text-shadow: 0 0 10px var(--neon-green), 0 0 20px var(--neon-green), 0 0 30px var(--neon-green);
+}
+
+/* Retro button styles */
+.btn-arcade {
+  @apply relative px-6 py-3 font-bold uppercase tracking-wider;
+  @apply border-2 border-neon-cyan bg-transparent text-neon-cyan;
+  @apply transition-all duration-200 ease-in-out;
+  @apply hover:bg-neon-cyan hover:text-arcade-bg hover:shadow-neon;
+  @apply active:scale-95;
+}
+
+.btn-arcade::before {
+  content: '';
+  @apply absolute inset-0 bg-neon-cyan opacity-0;
+  @apply transition-opacity duration-200;
+}
+
+.btn-arcade:hover::before {
+  @apply opacity-10;
+}
+
+/* Health/XP bar base styles */
+.progress-bar-container {
+  @apply relative w-full h-6 bg-arcade-card rounded-sm overflow-hidden;
+  @apply border-2 border-arcade-border;
+}
+
+.progress-bar-fill {
+  @apply h-full transition-all duration-500 ease-out;
+  @apply relative overflow-hidden;
+}
+
+.progress-bar-fill::after {
+  content: '';
+  @apply absolute inset-0;
+  background: repeating-linear-gradient(
+    90deg,
+    transparent,
+    transparent 8px,
+    rgba(0, 0, 0, 0.3) 8px,
+    rgba(0, 0, 0, 0.3) 10px
+  );
+}
+
+/* Card hover effect */
+.card-arcade {
+  @apply bg-arcade-card border border-arcade-border rounded-lg;
+  @apply transition-all duration-300;
+  @apply hover:border-neon-cyan/50 hover:shadow-lg;
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--arcade-bg);
+}
+
+::-webkit-scrollbar-thumb {
+  background: #333;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--neon-cyan);
+}
+
+/* Navigation link styles */
+.nav-link {
+  @apply flex items-center gap-3 px-4 py-3 rounded-lg;
+  @apply text-gray-400 transition-all duration-200;
+  @apply hover:bg-arcade-card-hover hover:text-neon-cyan;
+}
+
+.nav-link.active {
+  @apply bg-arcade-card text-neon-cyan border-l-2 border-neon-cyan;
+}
+
+/* Combo meter animation */
+@keyframes combo-flash {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+.combo-flash {
+  animation: combo-flash 0.3s ease-in-out;
+}
+
+/* Activity feed item */
+.activity-item {
+  @apply relative pl-6 py-2;
+}
+
+.activity-item::before {
+  content: '';
+  @apply absolute left-0 top-1/2 -translate-y-1/2;
+  @apply w-2 h-2 rounded-full bg-neon-cyan;
+}
+
+/* Badge styles */
+.badge-earned {
+  @apply relative;
+}
+
+.badge-earned::after {
+  content: '';
+  @apply absolute inset-0 rounded-full;
+  @apply bg-neon-yellow/20;
+  animation: pulse-neon 2s ease-in-out infinite;
+}

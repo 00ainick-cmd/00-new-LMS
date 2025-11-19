@@ -1,0 +1,141 @@
+.settings {
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.header {
+  text-align: center;
+  margin-bottom: var(--spacing-xl);
+}
+
+.title {
+  font-size: var(--font-size-md);
+  color: var(--color-accent-primary);
+}
+
+.section {
+  background: var(--color-bg-secondary);
+  border: 2px solid var(--color-bg-tertiary);
+  border-radius: var(--radius-md);
+  padding: var(--spacing-md);
+  margin-bottom: var(--spacing-md);
+}
+
+.sectionTitle {
+  font-size: var(--font-size-xs);
+  color: var(--color-accent-tertiary);
+  margin-bottom: var(--spacing-sm);
+}
+
+.sectionDesc {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  margin-bottom: var(--spacing-md);
+}
+
+.statusItem {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--spacing-sm) 0;
+  border-bottom: 1px solid var(--color-bg-tertiary);
+}
+
+.statusItem:last-of-type {
+  border-bottom: none;
+}
+
+.statusLabel {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-primary);
+}
+
+.statusValue {
+  font-family: var(--font-pixel);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.statusValue.active {
+  color: var(--color-success);
+}
+
+.toggleGroup {
+  display: flex;
+  gap: var(--spacing-sm);
+}
+
+.toggleBtn {
+  flex: 1;
+  padding: var(--spacing-sm) var(--spacing-md);
+  font-family: var(--font-pixel);
+  font-size: var(--font-size-xs);
+  background: var(--color-bg-tertiary);
+  border: 2px solid var(--color-bg-tertiary);
+  color: var(--color-text-secondary);
+  border-radius: var(--radius-sm);
+  min-height: 44px;
+  transition: all 0.2s ease;
+}
+
+.toggleBtn.active {
+  background: var(--color-accent-primary);
+  border-color: var(--color-accent-primary);
+  color: var(--color-bg-primary);
+}
+
+.actionBtn {
+  margin-top: var(--spacing-md);
+  width: 100%;
+}
+
+.storageInfo {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+  margin-bottom: var(--spacing-sm);
+}
+
+.storageBar {
+  height: 8px;
+  background: var(--color-bg-tertiary);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  margin-bottom: var(--spacing-md);
+}
+
+.storageFill {
+  height: 100%;
+  background: var(--color-accent-primary);
+  transition: width 0.3s ease;
+}
+
+.storageActions {
+  display: flex;
+  gap: var(--spacing-sm);
+}
+
+.storageActions .actionBtn {
+  margin-top: 0;
+}
+
+.aboutInfo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
+
+.aboutItem {
+  display: flex;
+  justify-content: space-between;
+}
+
+.aboutLabel {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.aboutValue {
+  font-family: var(--font-pixel);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+}

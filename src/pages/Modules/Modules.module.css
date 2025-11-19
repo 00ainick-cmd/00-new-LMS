@@ -1,0 +1,238 @@
+.modules {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--spacing-lg);
+}
+
+.title {
+  font-size: var(--font-size-md);
+  color: var(--color-accent-primary);
+}
+
+.viewToggle {
+  display: flex;
+  gap: var(--spacing-xs);
+  background: var(--color-bg-secondary);
+  padding: var(--spacing-xs);
+  border-radius: var(--radius-sm);
+  border: 2px solid var(--color-bg-tertiary);
+}
+
+.toggleBtn {
+  padding: var(--spacing-sm);
+  color: var(--color-text-muted);
+  border-radius: var(--radius-sm);
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.toggleBtn.active {
+  color: var(--color-accent-primary);
+  background: var(--color-bg-tertiary);
+}
+
+/* Grid View */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: var(--spacing-md);
+}
+
+@media (max-width: 480px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.moduleCard {
+  display: flex;
+  flex-direction: column;
+  text-decoration: none;
+  color: inherit;
+  height: 100%;
+}
+
+.moduleCard.disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.cardHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--spacing-sm);
+}
+
+.difficulty {
+  font-family: var(--font-pixel);
+  font-size: var(--font-size-xs);
+  text-transform: uppercase;
+}
+
+.downloadedIcon {
+  font-size: var(--font-size-md);
+}
+
+.cardTitle {
+  font-family: var(--font-pixel);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-primary);
+  margin-bottom: var(--spacing-sm);
+}
+
+.cardDescription {
+  font-size: var(--font-size-md);
+  color: var(--color-text-secondary);
+  flex: 1;
+  margin-bottom: var(--spacing-md);
+  line-height: 1.4;
+}
+
+.cardFooter {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+}
+
+.duration {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+.progressBar {
+  flex: 1;
+  height: 8px;
+  background: var(--color-bg-tertiary);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.progressFill {
+  height: 100%;
+  background: var(--color-accent-primary);
+  transition: width 0.3s ease;
+}
+
+/* Swipe View */
+.swipeContainer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--spacing-md) 0;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.swipeCard {
+  width: 100%;
+  max-width: 400px;
+}
+
+.moduleCardLarge {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+  padding: var(--spacing-xl);
+}
+
+.moduleNumber {
+  font-family: var(--font-pixel);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.cardTitleLarge {
+  font-size: var(--font-size-md);
+  color: var(--color-accent-primary);
+  margin-bottom: var(--spacing-md);
+  text-align: center;
+}
+
+.cardDescriptionLarge {
+  font-size: var(--font-size-lg);
+  color: var(--color-text-secondary);
+  text-align: center;
+  margin-bottom: var(--spacing-lg);
+  line-height: 1.5;
+}
+
+.cardMetaLarge {
+  display: flex;
+  justify-content: center;
+  gap: var(--spacing-xl);
+  margin-bottom: var(--spacing-lg);
+}
+
+.metaItem {
+  text-align: center;
+}
+
+.metaLabel {
+  display: block;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  margin-bottom: var(--spacing-xs);
+}
+
+.metaValue {
+  font-family: var(--font-pixel);
+  font-size: var(--font-size-sm);
+  color: var(--color-accent-tertiary);
+}
+
+.progressBarLarge {
+  height: 12px;
+  background: var(--color-bg-tertiary);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.swipeHint {
+  margin-top: var(--spacing-lg);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  animation: pulse 2s infinite;
+}
+
+.swipeDots {
+  display: flex;
+  gap: var(--spacing-sm);
+  margin-top: var(--spacing-md);
+}
+
+.dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--color-bg-tertiary);
+  border: 2px solid var(--color-text-muted);
+  transition: all 0.2s ease;
+}
+
+.dot.activeDot {
+  background: var(--color-accent-primary);
+  border-color: var(--color-accent-primary);
+  box-shadow: var(--shadow-glow);
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 0.5; }
+  50% { opacity: 1; }
+}
+
+/* Hide swipe view on desktop */
+@media (min-width: 769px) {
+  .viewToggle {
+    display: none;
+  }
+}

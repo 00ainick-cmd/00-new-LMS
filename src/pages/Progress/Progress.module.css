@@ -1,0 +1,268 @@
+.progress {
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.header {
+  text-align: center;
+  margin-bottom: var(--spacing-xl);
+}
+
+.title {
+  font-size: var(--font-size-md);
+  color: var(--color-accent-primary);
+}
+
+.card {
+  background: var(--color-bg-secondary);
+  border: 2px solid var(--color-bg-tertiary);
+  border-radius: var(--radius-md);
+  padding: var(--spacing-lg);
+  margin-bottom: var(--spacing-md);
+}
+
+.cardTitle {
+  font-size: var(--font-size-xs);
+  color: var(--color-accent-tertiary);
+  margin-bottom: var(--spacing-md);
+}
+
+/* Overall Progress Card */
+.overallCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-lg);
+}
+
+@media (min-width: 600px) {
+  .overallCard {
+    flex-direction: row;
+    justify-content: space-around;
+  }
+}
+
+.progressRing {
+  position: relative;
+  width: 120px;
+  height: 120px;
+}
+
+.progressRing svg {
+  transform: rotate(-90deg);
+}
+
+.ringBg {
+  fill: none;
+  stroke: var(--color-bg-tertiary);
+  stroke-width: 8;
+}
+
+.ringFill {
+  fill: none;
+  stroke: var(--color-accent-primary);
+  stroke-width: 8;
+  stroke-linecap: round;
+  transition: stroke-dasharray 0.5s ease;
+}
+
+.ringText {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+}
+
+.ringValue {
+  display: block;
+  font-family: var(--font-pixel);
+  font-size: var(--font-size-md);
+  color: var(--color-accent-primary);
+}
+
+.ringLabel {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.overallStats {
+  display: flex;
+  gap: var(--spacing-xl);
+}
+
+.stat {
+  text-align: center;
+}
+
+.statValue {
+  display: block;
+  font-family: var(--font-pixel);
+  font-size: var(--font-size-sm);
+  color: var(--color-accent-primary);
+  margin-bottom: var(--spacing-xs);
+}
+
+.statLabel {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+/* Activity Chart */
+.activityChart {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  height: 100px;
+  gap: var(--spacing-sm);
+}
+
+.activityBar {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100%;
+}
+
+.barFill {
+  width: 100%;
+  max-width: 30px;
+  background: var(--color-accent-primary);
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  margin-top: auto;
+  min-height: 4px;
+  transition: height 0.3s ease;
+}
+
+.barLabel {
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  color: var(--color-text-muted);
+  margin-top: var(--spacing-xs);
+}
+
+/* Skills */
+.skills {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+.skill {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+}
+
+.skillInfo {
+  display: flex;
+  justify-content: space-between;
+}
+
+.skillName {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-primary);
+}
+
+.skillLevel {
+  font-family: var(--font-pixel);
+  font-size: var(--font-size-xs);
+  color: var(--color-accent-tertiary);
+}
+
+.skillBar {
+  height: 8px;
+  background: var(--color-bg-tertiary);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.skillFill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--color-accent-primary), var(--color-accent-tertiary));
+  transition: width 0.3s ease;
+}
+
+/* Table - Desktop */
+.tableContainer {
+  display: none;
+}
+
+@media (min-width: 600px) {
+  .tableContainer {
+    display: block;
+    overflow-x: auto;
+  }
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table th,
+.table td {
+  padding: var(--spacing-sm) var(--spacing-md);
+  text-align: left;
+  border-bottom: 1px solid var(--color-bg-tertiary);
+}
+
+.table th {
+  font-family: var(--font-pixel);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+}
+
+.table td {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-primary);
+}
+
+.table td:last-child {
+  color: var(--color-accent-primary);
+  font-family: var(--font-pixel);
+  font-size: var(--font-size-xs);
+}
+
+/* Mobile Cards */
+.mobileCards {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
+
+@media (min-width: 600px) {
+  .mobileCards {
+    display: none;
+  }
+}
+
+.achievementCard {
+  background: var(--color-bg-tertiary);
+  padding: var(--spacing-sm) var(--spacing-md);
+  border-radius: var(--radius-sm);
+}
+
+.achievementMain {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: var(--spacing-xs);
+}
+
+.achievementName {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-primary);
+}
+
+.achievementPoints {
+  font-family: var(--font-pixel);
+  font-size: var(--font-size-xs);
+  color: var(--color-accent-primary);
+}
+
+.achievementDate {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}

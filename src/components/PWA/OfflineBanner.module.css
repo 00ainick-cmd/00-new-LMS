@@ -1,0 +1,36 @@
+.banner {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  background: var(--color-warning);
+  color: var(--color-bg-primary);
+  padding: var(--spacing-xs) var(--spacing-md);
+  padding-top: calc(var(--spacing-xs) + var(--safe-area-inset-top));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-sm);
+  font-family: var(--font-pixel);
+  font-size: var(--font-size-xs);
+  z-index: 1000;
+  animation: slideDown 0.3s ease;
+}
+
+.icon {
+  display: flex;
+  align-items: center;
+}
+
+.text {
+  text-transform: uppercase;
+}
+
+@keyframes slideDown {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}

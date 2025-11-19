@@ -1,0 +1,103 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.7);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s ease, visibility 0.3s ease;
+  z-index: 150;
+}
+
+.overlayVisible {
+  opacity: 1;
+  visibility: visible;
+}
+
+.sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 280px;
+  max-width: 80vw;
+  background: var(--color-bg-secondary);
+  border-right: 2px solid var(--color-accent-primary);
+  transform: translateX(-100%);
+  transition: transform 0.3s ease;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  padding-top: var(--safe-area-inset-top);
+  padding-bottom: var(--safe-area-inset-bottom);
+}
+
+.open {
+  transform: translateX(0);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--spacing-md);
+  border-bottom: 2px solid var(--color-accent-primary);
+  color: var(--color-accent-primary);
+  font-size: var(--font-size-sm);
+}
+
+.closeButton {
+  color: var(--color-accent-primary);
+  font-size: var(--font-size-lg);
+  background: none;
+  border: none;
+}
+
+.nav {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--spacing-sm);
+}
+
+.navItem {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+  padding: var(--spacing-md);
+  color: var(--color-text-secondary);
+  text-decoration: none;
+  border-radius: var(--radius-sm);
+  transition: background 0.2s ease, color 0.2s ease;
+  min-height: 48px;
+}
+
+.navItem:active {
+  background: rgba(0, 255, 136, 0.1);
+}
+
+.navItem.active {
+  background: rgba(0, 255, 136, 0.15);
+  color: var(--color-accent-primary);
+}
+
+.icon {
+  font-size: var(--font-size-lg);
+  width: 24px;
+  text-align: center;
+}
+
+.label {
+  font-family: var(--font-retro);
+  font-size: var(--font-size-lg);
+}
+
+.footer {
+  padding: var(--spacing-md);
+  border-top: 1px solid var(--color-bg-tertiary);
+  text-align: center;
+}
+
+.version {
+  font-family: var(--font-pixel);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}

@@ -1,0 +1,169 @@
+.simulatorsPage {
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.header {
+  text-align: center;
+  margin-bottom: var(--spacing-xl);
+}
+
+.title {
+  font-size: var(--font-size-md);
+  color: var(--color-accent-primary);
+  margin-bottom: var(--spacing-sm);
+}
+
+.subtitle {
+  font-size: var(--font-size-md);
+  color: var(--color-text-secondary);
+}
+
+.backBtn {
+  font-family: var(--font-retro);
+  font-size: var(--font-size-lg);
+  color: var(--color-accent-primary);
+  background: none;
+  border: none;
+  padding: var(--spacing-sm);
+  margin-bottom: var(--spacing-md);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: var(--spacing-md);
+}
+
+@media (max-width: 480px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.simCard {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  padding: var(--spacing-md);
+  background: var(--color-bg-secondary);
+  border: 2px solid var(--color-bg-tertiary);
+  border-radius: var(--radius-md);
+  transition: all 0.2s ease;
+  min-height: 120px;
+}
+
+.simCard:active {
+  transform: scale(0.98);
+}
+
+.simCard:hover {
+  border-color: var(--color-accent-primary);
+}
+
+.simCard.completed {
+  border-color: var(--color-success);
+}
+
+.simHeader {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  margin-bottom: var(--spacing-sm);
+}
+
+.difficulty {
+  font-family: var(--font-pixel);
+  font-size: var(--font-size-xs);
+  text-transform: uppercase;
+}
+
+.checkmark {
+  color: var(--color-success);
+}
+
+.simName {
+  font-family: var(--font-retro);
+  font-size: var(--font-size-xl);
+  color: var(--color-text-primary);
+  margin-bottom: var(--spacing-xs);
+}
+
+.simDesc {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+  flex: 1;
+}
+
+.bestTime {
+  font-family: var(--font-pixel);
+  font-size: var(--font-size-xs);
+  color: var(--color-accent-tertiary);
+  margin-top: var(--spacing-sm);
+}
+
+/* Simulator UI */
+.simulator {
+  background: var(--color-bg-secondary);
+  border: 2px solid var(--color-accent-primary);
+  border-radius: var(--radius-md);
+  padding: var(--spacing-lg);
+}
+
+.simTitle {
+  font-size: var(--font-size-sm);
+  color: var(--color-accent-primary);
+  text-align: center;
+  margin-bottom: var(--spacing-sm);
+}
+
+.simInstructions {
+  text-align: center;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+  margin-bottom: var(--spacing-lg);
+}
+
+.dragItems {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-sm);
+  justify-content: center;
+  margin-bottom: var(--spacing-lg);
+}
+
+.dragItem {
+  padding: var(--spacing-sm) var(--spacing-md);
+  background: var(--color-accent-tertiary);
+  color: var(--color-bg-primary);
+  font-family: var(--font-pixel);
+  font-size: var(--font-size-xs);
+  border-radius: var(--radius-sm);
+  min-height: 44px;
+}
+
+.dragItem:active {
+  transform: scale(0.95);
+}
+
+.dropZone {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
+
+.dropSlot {
+  padding: var(--spacing-md);
+  background: var(--color-bg-tertiary);
+  border: 2px dashed var(--color-text-muted);
+  border-radius: var(--radius-sm);
+  text-align: center;
+  font-family: var(--font-retro);
+  font-size: var(--font-size-lg);
+  color: var(--color-text-secondary);
+  min-height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}

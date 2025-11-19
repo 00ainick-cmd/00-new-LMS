@@ -1,0 +1,34 @@
+.layout {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+.main {
+  flex: 1;
+  padding: var(--spacing-md);
+  padding-top: 60px; /* Top nav height */
+  animation: fadeIn 0.3s ease;
+}
+
+.fullHeight {
+  padding-top: 0;
+}
+
+@media (max-width: 768px) {
+  .main {
+    padding: var(--spacing-sm);
+    padding-top: 56px;
+    padding-bottom: calc(var(--bottom-nav-height) + var(--spacing-sm));
+  }
+
+  .fullHeight {
+    padding: 0;
+  }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}

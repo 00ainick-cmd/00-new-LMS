@@ -1,0 +1,147 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Press+Start+2P&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --arcade-cyan: #00ffff;
+  --arcade-magenta: #ff00ff;
+  --arcade-yellow: #ffff00;
+  --arcade-dark: #0a0a0f;
+  --arcade-darker: #050508;
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  background-color: var(--arcade-darker);
+  color: white;
+}
+
+/* Arcade Input Styles */
+@layer components {
+  .arcade-input {
+    @apply w-full px-4 py-3 bg-arcade-dark border-2 border-arcade-cyan rounded-none text-white placeholder-gray-500 transition-all duration-200;
+    box-shadow: 0 0 5px var(--arcade-cyan);
+  }
+
+  .arcade-input:focus {
+    @apply outline-none border-arcade-magenta;
+    box-shadow: 0 0 10px var(--arcade-magenta), 0 0 20px var(--arcade-magenta);
+  }
+
+  .arcade-input:hover:not(:focus) {
+    box-shadow: 0 0 10px var(--arcade-cyan), 0 0 15px var(--arcade-cyan);
+  }
+
+  .arcade-button {
+    @apply px-6 py-3 bg-transparent border-2 border-arcade-cyan text-arcade-cyan font-arcade text-xs uppercase tracking-wider transition-all duration-150;
+    box-shadow: 0 0 5px var(--arcade-cyan);
+  }
+
+  .arcade-button:hover {
+    @apply bg-arcade-cyan text-arcade-dark;
+    box-shadow: 0 0 15px var(--arcade-cyan), 0 0 25px var(--arcade-cyan);
+    animation: button-press 0.1s ease-in-out;
+  }
+
+  .arcade-button:active {
+    transform: scale(0.95);
+  }
+
+  .arcade-button-magenta {
+    @apply border-arcade-magenta text-arcade-magenta;
+    box-shadow: 0 0 5px var(--arcade-magenta);
+  }
+
+  .arcade-button-magenta:hover {
+    @apply bg-arcade-magenta text-arcade-dark;
+    box-shadow: 0 0 15px var(--arcade-magenta), 0 0 25px var(--arcade-magenta);
+  }
+
+  .arcade-card {
+    @apply bg-arcade-dark border-2 border-arcade-cyan p-6;
+    box-shadow: 0 0 10px var(--arcade-cyan);
+  }
+
+  .arcade-title {
+    @apply font-arcade text-arcade-cyan;
+    text-shadow: 0 0 10px var(--arcade-cyan), 0 0 20px var(--arcade-cyan);
+  }
+
+  .arcade-link {
+    @apply text-arcade-magenta hover:text-arcade-cyan transition-colors duration-200 underline underline-offset-4;
+  }
+
+  /* Pixel-perfect border effect */
+  .pixel-border {
+    position: relative;
+  }
+
+  .pixel-border::before {
+    content: '';
+    position: absolute;
+    top: -4px;
+    left: -4px;
+    right: -4px;
+    bottom: -4px;
+    background: linear-gradient(45deg, var(--arcade-cyan), var(--arcade-magenta), var(--arcade-yellow), var(--arcade-cyan));
+    background-size: 400% 400%;
+    animation: gradient-shift 3s ease infinite;
+    z-index: -1;
+    opacity: 0.5;
+  }
+
+  @keyframes gradient-shift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  @keyframes button-press {
+    0% { transform: scale(1); }
+    50% { transform: scale(0.95); }
+    100% { transform: scale(1); }
+  }
+
+  /* Scanline effect */
+  .scanlines {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .scanlines::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0, 0, 0, 0.1) 2px,
+      rgba(0, 0, 0, 0.1) 4px
+    );
+    pointer-events: none;
+  }
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--arcade-darker);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--arcade-cyan);
+  border-radius: 0;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--arcade-magenta);
+}

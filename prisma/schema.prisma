@@ -1,0 +1,94 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String?
+  role      String   @default("user")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  gameResults GameResult[]
+}
+
+model Assessment {
+  id              String   @id @default(cuid())
+  title           String
+  description     String?
+  trainingModule  String?
+  badgeThreshold  Int      @default(60)
+  badgeName       String?
+  badgeImage      String?
+  isPublished     Boolean  @default(false)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  categories Category[]
+  gameResults GameResult[]
+}
+
+model Category {
+  id           String   @id @default(cuid())
+  name         String
+  order        Int
+  assessmentId String
+
+  assessment Assessment @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
+  questions  Question[]
+}
+
+model Question {
+  id            String   @id @default(cuid())
+  text          String
+  type          String   // 'multiple_choice', 'true_false', 'short_answer'
+  pointValue    Int      // 100, 200, 300, 400, 500
+  imageUrl      String?
+  explanation   String?
+  isDailyDouble Boolean  @default(false)
+  categoryId    String
+
+  category Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  answers  Answer[]
+}
+
+model Answer {
+  id         String  @id @default(cuid())
+  text       String
+  isCorrect  Boolean @default(false)
+  questionId String
+
+  question Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+}
+
+model GameResult {
+  id               String   @id @default(cuid())
+  score            Int
+  maxScore         Int
+  correctAnswers   Int
+  totalQuestions   Int
+  timeSpent        Int      // in seconds
+  missedQuestions  Json     // Array of question IDs with user answers
+  earnedBadge      Boolean  @default(false)
+  createdAt        DateTime @default(now())
+
+  userId       String
+  assessmentId String
+
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  assessment Assessment @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
+}
+
+model Leaderboard {
+  id           String   @id @default(cuid())
+  playerName   String
+  score        Int
+  assessmentId String
+  createdAt    DateTime @default(now())
+}

@@ -1,0 +1,180 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String    @unique
+  emailVerified DateTime?
+  image         String?
+  role          Role      @default(USER)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  // Stripe
+  stripeCustomerId String? @unique
+
+  // Relations
+  accounts      Account[]
+  sessions      Session[]
+  subscription  Subscription?
+  company       Company?     @relation(fields: [companyId], references: [id])
+  companyId     String?
+  invoices      Invoice[]
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+model Company {
+  id               String   @id @default(cuid())
+  name             String
+  email            String   @unique
+  address          String?
+  city             String?
+  state            String?
+  postalCode       String?
+  country          String?
+  taxId            String?
+  stripeCustomerId String?  @unique
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  // Relations
+  users        User[]
+  subscription Subscription?
+  invoices     Invoice[]
+}
+
+model Subscription {
+  id                   String             @id @default(cuid())
+  stripeSubscriptionId String             @unique
+  stripePriceId        String
+  stripeCurrentPeriodEnd DateTime
+  status               SubscriptionStatus @default(ACTIVE)
+  plan                 Plan
+  seats                Int                @default(1)
+  cancelAtPeriodEnd    Boolean            @default(false)
+  createdAt            DateTime           @default(now())
+  updatedAt            DateTime           @updatedAt
+
+  // Relations
+  user      User?    @relation(fields: [userId], references: [id])
+  userId    String?  @unique
+  company   Company? @relation(fields: [companyId], references: [id])
+  companyId String?  @unique
+}
+
+model Invoice {
+  id                String        @id @default(cuid())
+  stripeInvoiceId   String        @unique
+  amountPaid        Int
+  amountDue         Int
+  currency          String        @default("usd")
+  status            InvoiceStatus
+  invoicePdf        String?
+  hostedInvoiceUrl  String?
+  createdAt         DateTime      @default(now())
+
+  // Relations
+  user      User?    @relation(fields: [userId], references: [id])
+  userId    String?
+  company   Company? @relation(fields: [companyId], references: [id])
+  companyId String?
+}
+
+model Coupon {
+  id              String   @id @default(cuid())
+  code            String   @unique
+  stripeCouponId  String   @unique
+  percentOff      Int?
+  amountOff       Int?
+  currency        String?
+  duration        String   @default("once")
+  durationMonths  Int?
+  maxRedemptions  Int?
+  timesRedeemed   Int      @default(0)
+  active          Boolean  @default(true)
+  expiresAt       DateTime?
+  createdAt       DateTime @default(now())
+}
+
+model WebhookEvent {
+  id              String   @id @default(cuid())
+  stripeEventId   String   @unique
+  type            String
+  processed       Boolean  @default(false)
+  processedAt     DateTime?
+  error           String?
+  createdAt       DateTime @default(now())
+}
+
+enum Role {
+  USER
+  ADMIN
+  COMPANY_ADMIN
+}
+
+enum Plan {
+  BASIC
+  PRO
+  TEAM_5
+  TEAM_20
+  ENTERPRISE
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  PAST_DUE
+  CANCELED
+  UNPAID
+  TRIALING
+  INCOMPLETE
+  INCOMPLETE_EXPIRED
+}
+
+enum InvoiceStatus {
+  DRAFT
+  OPEN
+  PAID
+  UNCOLLECTIBLE
+  VOID
+}

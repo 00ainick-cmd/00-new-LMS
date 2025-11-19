@@ -1,0 +1,68 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model TrainingContent {
+  id          String   @id @default(cuid())
+  category    String   // e.g., "fundamentals-electricity"
+  module      String   // e.g., "module-1-basics"
+  title       String
+  description String?
+  content     String   @db.Text
+  order       Int      @default(0)
+
+  // GitHub metadata
+  githubPath  String   @unique
+  sha         String   // Git SHA for change detection
+
+  // Timestamps
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  syncedAt    DateTime @default(now())
+
+  // Relations
+  progress    UserProgress[]
+
+  @@unique([category, module])
+  @@index([category])
+  @@index([order])
+}
+
+model UserProgress {
+  id              String   @id @default(cuid())
+  userId          String
+  contentId       String
+
+  // Progress tracking
+  scrollPosition  Float    @default(0)
+  readingTime     Int      @default(0) // in seconds
+  completed       Boolean  @default(false)
+  completedAt     DateTime?
+  lastAccessedAt  DateTime @default(now())
+
+  // Relations
+  content         TrainingContent @relation(fields: [contentId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, contentId])
+  @@index([userId])
+  @@index([contentId])
+}
+
+model SyncLog {
+  id          String   @id @default(cuid())
+  status      String   // "success", "error", "in_progress"
+  message     String?
+  filesAdded  Int      @default(0)
+  filesUpdated Int     @default(0)
+  filesDeleted Int     @default(0)
+  startedAt   DateTime @default(now())
+  completedAt DateTime?
+
+  @@index([status])
+  @@index([startedAt])
+}

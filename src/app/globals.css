@@ -1,0 +1,239 @@
+@import url('https://fonts.googleapis.com/css2?family=VT323&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --foreground-rgb: 0, 0, 0;
+  --background-start-rgb: 214, 219, 220;
+  --background-end-rgb: 255, 255, 255;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --foreground-rgb: 255, 255, 255;
+    --background-start-rgb: 0, 0, 0;
+    --background-end-rgb: 0, 0, 0;
+  }
+}
+
+body {
+  color: rgb(var(--foreground-rgb));
+  background: linear-gradient(
+      to bottom,
+      transparent,
+      rgb(var(--background-end-rgb))
+    )
+    rgb(var(--background-start-rgb));
+}
+
+/* Retro Terminal Theme */
+.terminal-theme {
+  font-family: 'VT323', 'Courier New', monospace;
+  background-color: #0c0c0c;
+  color: #33ff33;
+}
+
+.terminal-theme::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(0, 0, 0, 0.15),
+    rgba(0, 0, 0, 0.15) 1px,
+    transparent 1px,
+    transparent 2px
+  );
+  pointer-events: none;
+  z-index: 1000;
+}
+
+.terminal-theme .scanline {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 10px;
+  background: rgba(51, 255, 51, 0.1);
+  animation: scanline 8s linear infinite;
+  pointer-events: none;
+  z-index: 1001;
+}
+
+.terminal-theme .crt-curve {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(
+    ellipse at center,
+    transparent 0%,
+    rgba(0, 0, 0, 0.2) 90%,
+    rgba(0, 0, 0, 0.4) 100%
+  );
+  pointer-events: none;
+  z-index: 999;
+}
+
+.terminal-theme h1,
+.terminal-theme h2,
+.terminal-theme h3,
+.terminal-theme h4,
+.terminal-theme h5,
+.terminal-theme h6 {
+  text-shadow: 0 0 10px #33ff33, 0 0 20px #33ff33;
+  animation: glow 2s ease-in-out infinite alternate;
+}
+
+.terminal-theme a {
+  color: #00ff00;
+  text-decoration: underline;
+}
+
+.terminal-theme a:hover {
+  text-shadow: 0 0 10px #00ff00;
+}
+
+.terminal-theme code {
+  background-color: #1a3a1a;
+  border: 1px solid #33ff33;
+  padding: 0.2em 0.4em;
+}
+
+.terminal-theme pre {
+  background-color: #0a1a0a !important;
+  border: 1px solid #33ff33;
+  box-shadow: 0 0 10px rgba(51, 255, 51, 0.3);
+}
+
+.terminal-theme blockquote {
+  border-left: 4px solid #33ff33;
+  background-color: #0a1a0a;
+  padding: 1rem;
+}
+
+.terminal-theme table {
+  border-collapse: collapse;
+}
+
+.terminal-theme th,
+.terminal-theme td {
+  border: 1px solid #33ff33;
+  padding: 0.5rem;
+}
+
+.terminal-theme th {
+  background-color: #1a3a1a;
+}
+
+/* Markdown content styling */
+.prose-content {
+  @apply max-w-none;
+}
+
+.prose-content h1 {
+  @apply text-3xl font-bold mb-6 mt-8;
+}
+
+.prose-content h2 {
+  @apply text-2xl font-bold mb-4 mt-6;
+}
+
+.prose-content h3 {
+  @apply text-xl font-bold mb-3 mt-5;
+}
+
+.prose-content p {
+  @apply mb-4 leading-relaxed;
+}
+
+.prose-content ul,
+.prose-content ol {
+  @apply mb-4 pl-6;
+}
+
+.prose-content li {
+  @apply mb-2;
+}
+
+.prose-content ul li {
+  @apply list-disc;
+}
+
+.prose-content ol li {
+  @apply list-decimal;
+}
+
+.prose-content code {
+  @apply px-1.5 py-0.5 rounded text-sm;
+}
+
+.prose-content pre {
+  @apply p-4 rounded-lg mb-4 overflow-x-auto;
+}
+
+.prose-content pre code {
+  @apply p-0 bg-transparent;
+}
+
+.prose-content blockquote {
+  @apply pl-4 italic my-4;
+}
+
+.prose-content img {
+  @apply rounded-lg my-4 max-w-full h-auto;
+}
+
+.prose-content table {
+  @apply w-full mb-4;
+}
+
+.prose-content th,
+.prose-content td {
+  @apply px-4 py-2 text-left;
+}
+
+.prose-content hr {
+  @apply my-8;
+}
+
+/* Reading progress indicator */
+.reading-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  background: linear-gradient(to right, #3b82f6, #8b5cf6);
+  z-index: 50;
+  transition: width 0.1s ease-out;
+}
+
+.terminal-theme .reading-progress {
+  background: linear-gradient(to right, #33ff33, #00ff00);
+  box-shadow: 0 0 10px #33ff33;
+}
+
+/* Scrollbar styling for terminal theme */
+.terminal-theme ::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.terminal-theme ::-webkit-scrollbar-track {
+  background: #0a1a0a;
+}
+
+.terminal-theme ::-webkit-scrollbar-thumb {
+  background: #33ff33;
+  border-radius: 4px;
+}
+
+.terminal-theme ::-webkit-scrollbar-thumb:hover {
+  background: #00ff00;
+}

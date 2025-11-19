@@ -30,6 +30,19 @@ enum BadgeCategory {
   SPECIAL
 }
 
+enum GenerationStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+}
+
+enum DifficultyLevel {
+  APPRENTICE
+  JOURNEYMAN
+  MASTER
+}
+
 // Companies table
 model Company {
   id               String           @id @default(cuid())
@@ -82,12 +95,20 @@ model Course {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
+  // Content Factory fields
+  isGenerated     Boolean   @default(false)
+  generatedBy     String?   // Agent or model that generated
+  generationJobId String?
+  experienceLevel String?   // beginner, intermediate, advanced
+  gameStyle       String?   // pac-man, street-fighter, etc.
+
   // Relations
   modules Module[]
 
   @@index([category])
   @@index([orderIndex])
   @@index([isPublished])
+  @@index([isGenerated])
 }
 
 // Modules table
@@ -103,13 +124,22 @@ model Module {
   createdAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
 
+  // Content Factory fields
+  isGenerated      Boolean          @default(false)
+  generatedBy      String?          // Agent that generated this module
+  difficultyLevel  DifficultyLevel?
+  learningApproach String?          // visual, hands-on, reading, etc.
+  generatedContent Json?            // Raw generated content storage
+
   // Relations
-  course      Course           @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  course      Course             @relation(fields: [courseId], references: [id], onDelete: Cascade)
   progress    UserProgress[]
   assessments Assessment[]
+  variations  ContentVariation[]
 
   @@index([courseId])
   @@index([orderIndex])
+  @@index([isGenerated])
 }
 
 // UserProgress table
@@ -211,4 +241,61 @@ model UserAssessment {
   @@index([userId])
   @@index([assessmentId])
   @@index([passed])
+}
+
+// Content Factory - Generation Jobs
+model GenerationJob {
+  id          String           @id @default(cuid())
+  type        String           // course, batch, variation, schedule
+  status      GenerationStatus @default(PENDING)
+  progress    Int              @default(0)
+  config      Json             // Job configuration
+  result      Json?            // Generation results
+  errorLog    String?
+  startedAt   DateTime?
+  completedAt DateTime?
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  @@index([status])
+  @@index([type])
+  @@index([createdAt])
+}
+
+// Content Factory - Content Variations
+model ContentVariation {
+  id              String          @id @default(cuid())
+  moduleId        String
+  variationType   String          // difficulty, assessment, approach, simulation
+  variationName   String          // e.g., "Apprentice", "Version A", "Visual"
+  difficultyLevel DifficultyLevel?
+  content         Json            // Variation-specific content
+  isActive        Boolean         @default(true)
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  // Relations
+  module Module @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+
+  @@index([moduleId])
+  @@index([variationType])
+  @@index([isActive])
+}
+
+// Content Factory - Scheduled Content
+model ContentSchedule {
+  id        String   @id @default(cuid())
+  moduleId  String?
+  title     String
+  type      String   // module, assessment, lab
+  date      DateTime
+  time      String
+  cohort    String
+  notes     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([date])
+  @@index([cohort])
+  @@index([type])
 }

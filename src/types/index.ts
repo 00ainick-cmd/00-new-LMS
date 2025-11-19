@@ -88,3 +88,6 @@ export interface DashboardStats {
   totalPoints: number
   streakDays: number
 }
+
+// Re-export agent types
+export * from './agents'

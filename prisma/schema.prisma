@@ -212,3 +212,351 @@ model UserAssessment {
   @@index([assessmentId])
   @@index([passed])
 }
+
+// ==========================================
+// AGENT ORCHESTRA SYSTEM TABLES
+// ==========================================
+
+// Agent job status enum
+enum AgentJobStatus {
+  PENDING
+  QUEUED
+  RUNNING
+  COMPLETED
+  FAILED
+  CANCELLED
+  PAUSED
+}
+
+// Agent priority levels
+enum AgentPriority {
+  LOW
+  NORMAL
+  HIGH
+  CRITICAL
+}
+
+// Content approval status
+enum ApprovalStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  REVISION_REQUESTED
+}
+
+// Agent type definitions
+model AgentType {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  description String?
+  category    String   // content, assessment, analytics, etc.
+  capabilities Json    // Array of capabilities
+  defaultConfig Json?  // Default configuration
+  isActive    Boolean  @default(true)
+  costPerRun  Float    @default(0)
+  avgDuration Int      @default(60) // seconds
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  jobs      AgentJob[]
+  metrics   AgentMetric[]
+  workflows WorkflowStep[]
+
+  @@index([name])
+  @@index([category])
+  @@index([isActive])
+}
+
+// Individual agent jobs
+model AgentJob {
+  id           String         @id @default(cuid())
+  agentTypeId  String
+  workflowId   String?
+  status       AgentJobStatus @default(PENDING)
+  priority     AgentPriority  @default(NORMAL)
+  input        Json           // Input parameters
+  output       Json?          // Output/result data
+  error        String?        // Error message if failed
+  progress     Int            @default(0) // 0-100
+  startedAt    DateTime?
+  completedAt  DateTime?
+  scheduledFor DateTime?      // For scheduled jobs
+  retryCount   Int            @default(0)
+  maxRetries   Int            @default(3)
+  parentJobId  String?        // For chained jobs
+  metadata     Json?          // Additional metadata
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  // Relations
+  agentType    AgentType         @relation(fields: [agentTypeId], references: [id])
+  workflow     AgentWorkflow?    @relation(fields: [workflowId], references: [id])
+  parentJob    AgentJob?         @relation("JobChain", fields: [parentJobId], references: [id])
+  childJobs    AgentJob[]        @relation("JobChain")
+  messages     AgentMessage[]
+  artifacts    AgentArtifact[]
+  costRecords  AgentCostRecord[]
+
+  @@index([agentTypeId])
+  @@index([workflowId])
+  @@index([status])
+  @@index([priority])
+  @@index([scheduledFor])
+  @@index([createdAt])
+}
+
+// Agent workflows (sequences of agent tasks)
+model AgentWorkflow {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  description String?
+  schedule    String?  // Cron expression
+  isActive    Boolean  @default(true)
+  trigger     Json?    // Event triggers
+  config      Json?    // Workflow configuration
+  version     Int      @default(1)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  steps       WorkflowStep[]
+  jobs        AgentJob[]
+  executions  WorkflowExecution[]
+
+  @@index([name])
+  @@index([isActive])
+  @@index([schedule])
+}
+
+// Workflow steps
+model WorkflowStep {
+  id          String   @id @default(cuid())
+  workflowId  String
+  agentTypeId String
+  name        String
+  orderIndex  Int
+  config      Json?    // Step-specific configuration
+  conditions  Json?    // Conditions for execution
+  timeout     Int      @default(300) // seconds
+  retryPolicy Json?    // Retry configuration
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  workflow  AgentWorkflow @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+  agentType AgentType     @relation(fields: [agentTypeId], references: [id])
+
+  @@index([workflowId])
+  @@index([agentTypeId])
+  @@index([orderIndex])
+}
+
+// Workflow execution tracking
+model WorkflowExecution {
+  id           String         @id @default(cuid())
+  workflowId   String
+  status       AgentJobStatus @default(PENDING)
+  currentStep  Int            @default(0)
+  context      Json?          // Shared context between steps
+  startedAt    DateTime?
+  completedAt  DateTime?
+  error        String?
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  // Relations
+  workflow AgentWorkflow @relation(fields: [workflowId], references: [id])
+
+  @@index([workflowId])
+  @@index([status])
+  @@index([createdAt])
+}
+
+// Agent communication messages
+model AgentMessage {
+  id          String   @id @default(cuid())
+  jobId       String
+  fromAgent   String   // Agent type name
+  toAgent     String?  // Target agent (null for broadcast)
+  messageType String   // request, response, event, error
+  payload     Json     // Message content
+  correlationId String? // For request/response pairing
+  createdAt   DateTime @default(now())
+
+  // Relations
+  job AgentJob @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@index([jobId])
+  @@index([fromAgent])
+  @@index([toAgent])
+  @@index([messageType])
+  @@index([correlationId])
+  @@index([createdAt])
+}
+
+// Agent artifacts (generated content, files, etc.)
+model AgentArtifact {
+  id          String   @id @default(cuid())
+  jobId       String
+  name        String
+  type        String   // content, file, data, etc.
+  content     Json     // Artifact content
+  size        Int      @default(0) // bytes
+  checksum    String?  // For verification
+  metadata    Json?    // Additional metadata
+  createdAt   DateTime @default(now())
+
+  // Relations
+  job      AgentJob         @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  versions ContentVersion[]
+
+  @@index([jobId])
+  @@index([type])
+  @@index([createdAt])
+}
+
+// Content versioning system
+model ContentVersion {
+  id            String         @id @default(cuid())
+  contentType   String         // course, module, assessment, etc.
+  contentId     String         // ID of the content being versioned
+  version       Int
+  artifactId    String?        // Link to agent artifact
+  previousId    String?        // Previous version ID
+  gitCommit     String?        // Git commit hash
+  gitBranch     String?        // Git branch name
+  diff          Json?          // Diff from previous version
+  status        ApprovalStatus @default(PENDING)
+  approvedBy    String?        // User ID who approved
+  approvedAt    DateTime?
+  comment       String?        // Version comment
+  isDeployed    Boolean        @default(false)
+  deployedAt    DateTime?
+  metadata      Json?          // Additional metadata
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  // Relations
+  artifact    AgentArtifact?  @relation(fields: [artifactId], references: [id])
+  previous    ContentVersion? @relation("VersionChain", fields: [previousId], references: [id])
+  next        ContentVersion? @relation("VersionChain")
+
+  @@unique([contentType, contentId, version])
+  @@index([contentType])
+  @@index([contentId])
+  @@index([version])
+  @@index([status])
+  @@index([gitCommit])
+  @@index([createdAt])
+}
+
+// Agent performance metrics
+model AgentMetric {
+  id           String   @id @default(cuid())
+  agentTypeId  String
+  date         DateTime @default(now()) @db.Date
+  totalJobs    Int      @default(0)
+  successCount Int      @default(0)
+  failureCount Int      @default(0)
+  avgDuration  Float    @default(0) // seconds
+  p50Duration  Float    @default(0) // 50th percentile
+  p95Duration  Float    @default(0) // 95th percentile
+  totalCost    Float    @default(0)
+  avgCost      Float    @default(0)
+  errorTypes   Json?    // Common error types
+  metadata     Json?    // Additional metrics
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  // Relations
+  agentType AgentType @relation(fields: [agentTypeId], references: [id])
+
+  @@unique([agentTypeId, date])
+  @@index([agentTypeId])
+  @@index([date])
+}
+
+// Cost tracking for API calls
+model AgentCostRecord {
+  id          String   @id @default(cuid())
+  jobId       String
+  provider    String   // openai, anthropic, etc.
+  model       String   // gpt-4, claude-3, etc.
+  inputTokens Int      @default(0)
+  outputTokens Int     @default(0)
+  cost        Float    @default(0)
+  duration    Int      @default(0) // milliseconds
+  metadata    Json?    // Additional details
+  createdAt   DateTime @default(now())
+
+  // Relations
+  job AgentJob @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@index([jobId])
+  @@index([provider])
+  @@index([model])
+  @@index([createdAt])
+}
+
+// Intelligent orchestration - learned patterns
+model OrchestrationPattern {
+  id            String   @id @default(cuid())
+  name          String   @unique
+  description   String?
+  patternType   String   // combination, parameter, timing
+  conditions    Json     // When to apply this pattern
+  configuration Json     // Optimized configuration
+  performance   Json     // Performance metrics
+  confidence    Float    @default(0) // 0-1
+  usageCount    Int      @default(0)
+  lastUsed      DateTime?
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([patternType])
+  @@index([confidence])
+  @@index([isActive])
+}
+
+// Resource allocation and rate limiting
+model ResourceAllocation {
+  id              String   @id @default(cuid())
+  resourceType    String   // api_calls, tokens, concurrent_jobs
+  limit           Int
+  currentUsage    Int      @default(0)
+  windowStart     DateTime @default(now())
+  windowDuration  Int      @default(3600) // seconds
+  priority        AgentPriority @default(NORMAL)
+  metadata        Json?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@unique([resourceType, priority])
+  @@index([resourceType])
+  @@index([windowStart])
+}
+
+// Scheduled tasks (cron jobs)
+model ScheduledTask {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  description String?
+  cronExpr    String   // Cron expression
+  workflowId  String?  // Workflow to execute
+  agentTypeId String?  // Or single agent
+  config      Json?    // Task configuration
+  isActive    Boolean  @default(true)
+  lastRun     DateTime?
+  nextRun     DateTime?
+  runCount    Int      @default(0)
+  failCount   Int      @default(0)
+  metadata    Json?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([cronExpr])
+  @@index([isActive])
+  @@index([nextRun])
+}

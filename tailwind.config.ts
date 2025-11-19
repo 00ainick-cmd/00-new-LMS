@@ -50,6 +50,17 @@ const config: Config = {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
         },
+        // CAET Custom Colors
+        caet: {
+          navy: "hsl(var(--caet-navy))",
+          "navy-light": "hsl(var(--caet-navy-light))",
+          silver: "hsl(var(--caet-silver))",
+          "silver-dark": "hsl(var(--caet-silver-dark))",
+          cyan: "hsl(var(--caet-cyan))",
+          magenta: "hsl(var(--caet-magenta))",
+          yellow: "hsl(var(--caet-yellow))",
+          green: "hsl(var(--caet-green))",
+        },
       },
       borderRadius: {
         lg: "var(--radius)",
